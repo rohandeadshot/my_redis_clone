@@ -23,6 +23,8 @@ public class Main {
 			while (true) {
 				OutputStream outStream = clientSocket.getOutputStream();
 				outStream.write("+PONG\r\n".getBytes());
+				outStream.flush();
+				clientSocket.close();
 				clientSocket = serverSocket.accept();
 			}
 		} catch (IOException e) {
