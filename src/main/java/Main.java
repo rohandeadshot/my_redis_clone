@@ -20,7 +20,7 @@ public class Main {
 			serverSocket.setReuseAddress(true);
 			// Wait for connection from client.
 			clientSocket = serverSocket.accept();
-			while (clientSocket.isConnected()) {
+			while (true) {
 				OutputStream outStream = clientSocket.getOutputStream();
 				outStream.write("+PONG\r\n".getBytes());
 				clientSocket = serverSocket.accept();
