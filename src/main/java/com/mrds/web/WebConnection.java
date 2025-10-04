@@ -8,8 +8,11 @@ import java.io.OutputStreamWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import com.mrds.util.Util;
 
 public class WebConnection {
 
@@ -41,16 +44,17 @@ public class WebConnection {
 				BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));) {
 //			socket.setSoTimeout(30000); 
 			String line = reader.readLine();
-			while (line != null) {
-				if (line.trim().equalsIgnoreCase("ping")) {
+			List<String> cmd = Util.parseRESP(line);
+			while (cmd.size() > 0) {
+				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n");
-				} else if (line.trim().equalsIgnoreCase("time")) {
+				} else if (cmd.get(0).trim().equalsIgnoreCase("time")) {
 					writer.write("+TIME: " + LocalDateTime.now() + "\r\n");
-				} else if (line.trim().toLowerCase().startsWith("echo ")) {
-					writer.write("+ECHO: " + line.substring(5).trim() + "\r\n");
-				} else if (line.trim().equalsIgnoreCase("help")) {
+				} else if (cmd.get(0).trim().toLowerCase().startsWith("echo ")) {
+					writer.write("+ECHO: " + cmd.get(1).trim() + "\r\n");
+				} else if (cmd.get(0).trim().equalsIgnoreCase("help")) {
 					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n");
-				} else if (line.trim().equalsIgnoreCase("quit")) {
+				} else if (cmd.get(0).trim().equalsIgnoreCase("quit")) {
 					writer.write("+BYE\r\n");
 					break;
 				} else {
