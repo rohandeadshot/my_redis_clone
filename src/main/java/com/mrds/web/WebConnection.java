@@ -10,8 +10,8 @@ public class WebConnection {
 
 	public void createConnection(ServerSocket serverSocket) {
 		try {
+			clientSocket = serverSocket.accept();
 			while (true) {
-				clientSocket = serverSocket.accept();
 				new Thread(new ClientHandler(clientSocket)).start();
 			}
 		} catch (IOException e) {
