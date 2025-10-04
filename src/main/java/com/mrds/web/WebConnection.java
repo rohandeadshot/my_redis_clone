@@ -20,7 +20,7 @@ public class WebConnection {
 
 	public void createConnection(ServerSocket serverSocket) {
 		try {
-			ExecutorService pool = Executors.newFixedThreadPool(1);
+			ExecutorService pool = Executors.newFixedThreadPool(2);
 			while (true) {
 				clientSocket = serverSocket.accept();
 				pool.execute(() -> handelConnection(clientSocket));
