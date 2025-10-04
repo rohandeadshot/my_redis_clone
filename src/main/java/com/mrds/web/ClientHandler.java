@@ -19,29 +19,35 @@ public class ClientHandler implements Runnable{
 	
 	@Override
 	public void run() {
-		try (
-				BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
-				OutputStream writer = this.clientSocket.getOutputStream();) {
-//			socket.setSoTimeout(30000); 
-			List<String> cmd = Util.parseRESP(reader);
+		try {
+//			socket.setSoTimeout(30000);
+			BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
+//			OutputStream writer = this.clientSocket.getOutputStream();
 			String line;
-			while ((line = reader.readLine()) != null ) {
-				if (line.trim().equalsIgnoreCase("ping")) {
-					writer.write("+PONG\r\n".getBytes());
-				} else if (line.trim().equalsIgnoreCase("time")) {
-					writer.write(("+TIME: " + LocalDateTime.now() + "\r\n").getBytes());
-				} else if (line.trim().toLowerCase().startsWith("echo ")) {
-					writer.write(("+ECHO: " + cmd.get(1).trim() + "\r\n").getBytes());
-				} else if (line.trim().equalsIgnoreCase("help")) {
-					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n".getBytes());
-				} else if (line.trim().equalsIgnoreCase("quit")) {
-					writer.write("+BYE\r\n".getBytes());
-					break;
-				} else {
-					writer.write("-ERR unknown command\r\n".getBytes());
+			while((line = reader.readLine()) != null) {
+				if(line.equalsIgnoreCase("ping")) {
+					OutputStream outStream = clientSocket.getOutputStream();
+		            outStream.write("+PONG\r\n".getBytes());
 				}
-//				writer.flush();
 			}
+//			List<String> cmd = Util.parseRESP(reader);
+//			while ((line = reader.readLine()) != null ) {
+//				System.out.println(line);
+//				if (line.trim().equalsIgnoreCase("ping")) {
+//					writer.write("+PONG\r\n".getBytes());
+//				} else if (line.trim().equalsIgnoreCase("time")) {
+//					writer.write(("+TIME: " + LocalDateTime.now() + "\r\n").getBytes());
+//				} else if (line.trim().toLowerCase().startsWith("echo ")) {
+//					writer.write(("+ECHO: " + cmd.get(1).trim() + "\r\n").getBytes());
+//				} else if (line.trim().equalsIgnoreCase("help")) {
+//					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n".getBytes());
+//				} else if (line.trim().equalsIgnoreCase("quit")) {
+//					writer.write("+BYE\r\n".getBytes());
+//					break;
+//				}
+//				writer.flush();
+//			}
+//			writer.write("-ERR unknown command\r\n".getBytes());
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
 		}
