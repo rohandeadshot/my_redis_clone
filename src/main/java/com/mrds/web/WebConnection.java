@@ -20,7 +20,7 @@ public class WebConnection {
 
 	public void createConnection(ServerSocket serverSocket) {
 		try {
-			ExecutorService pool = Executors.newFixedThreadPool(10);
+			ExecutorService pool = Executors.newFixedThreadPool(1);
 			while (true) {
 				clientSocket = serverSocket.accept();
 				pool.execute(() -> handelConnection(clientSocket));
@@ -44,7 +44,6 @@ public class WebConnection {
 				BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));) {
 //			socket.setSoTimeout(30000); 
 			List<String> cmd = Util.parseRESP(reader);
-			System.out.println(cmd);
 			while (cmd.size() > 0) {
 				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n");
