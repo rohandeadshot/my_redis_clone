@@ -31,17 +31,21 @@ public class ClientHandler implements Runnable{
 //				}
 //			}
 			List<String> cmd = Util.parseRESP(reader);
-			while ((line = reader.readLine()) != null ) {
-				System.out.println(line);
-				if (line.trim().equalsIgnoreCase("ping")) {
+			while (cmd.size() >0 & ((line = reader.readLine()) != null)) {
+				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n".getBytes());
-				} else if (line.trim().equalsIgnoreCase("time")) {
+					break;
+				} else if (cmd.get(0).trim().equalsIgnoreCase("time")) {
 					writer.write(("+TIME: " + LocalDateTime.now() + "\r\n").getBytes());
-				} else if (line.trim().toLowerCase().startsWith("echo ")) {
+					break;
+				} else if (cmd.get(0).trim().toLowerCase().equalsIgnoreCase("echo")) {
 					writer.write(("+ECHO: " + cmd.get(1).trim() + "\r\n").getBytes());
-				} else if (line.trim().equalsIgnoreCase("help")) {
+//					System.out.println(cmd);
+					break;
+				} else if (cmd.get(0).trim().equalsIgnoreCase("help")) {
 					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n".getBytes());
-				} else if (line.trim().equalsIgnoreCase("quit")) {
+					break;
+				} else if (cmd.get(0).trim().equalsIgnoreCase("quit")) {
 					writer.write("+BYE\r\n".getBytes());
 					break;
 				}
