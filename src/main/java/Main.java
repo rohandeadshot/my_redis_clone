@@ -1,7 +1,10 @@
 import java.io.IOException;
-import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import com.mrds.web.WebConnection;
 
 public class Main {
 	public static void main(String[] args) {
@@ -11,7 +14,6 @@ public class Main {
 
 		// Uncomment this block to pass the first stage
 		ServerSocket serverSocket = null;
-		Socket clientSocket = null;
 		int port = 6379;
 		try {
 			serverSocket = new ServerSocket(port);
@@ -19,25 +21,9 @@ public class Main {
 			// ensures that we don't run into 'Address already in use' errors
 			serverSocket.setReuseAddress(true);
 			// Wait for connection from client.
-			clientSocket = serverSocket.accept();
-			while (true) {
-				OutputStream outStream = clientSocket.getOutputStream();
-				outStream.write("+PONG\r\n".getBytes());
-				outStream.flush();
-				clientSocket.close();
-				clientSocket = serverSocket.accept();
-			}
+			new WebConnection().createConnection(serverSocket);
 		} catch (IOException e) {
 			System.out.println("IOException: " + e.getMessage());
-		} finally {
-			try {
-				if (clientSocket != null) {
-					clientSocket.close();
-				}
-			} catch (IOException e) {
-				System.out.println("IOException: " + e.getMessage());
-			}
 		}
-
 	}
 }
