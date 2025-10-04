@@ -22,7 +22,6 @@ public class ClientHandler implements Runnable{
 		try {
 //			socket.setSoTimeout(30000);
 			BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
-			OutputStream writer = this.clientSocket.getOutputStream();
 			String line;
 //			while((line = reader.readLine()) != null) {
 //				if(line.equalsIgnoreCase("ping")) {
@@ -32,6 +31,7 @@ public class ClientHandler implements Runnable{
 //			}
 			List<String> cmd = Util.parseRESP(reader);
 			while (cmd.size() >0 & ((line = reader.readLine()) != null)) {
+				OutputStream writer = clientSocket.getOutputStream();
 				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n".getBytes());
 					break;
@@ -40,7 +40,7 @@ public class ClientHandler implements Runnable{
 					break;
 				} else if (cmd.get(0).trim().toLowerCase().equalsIgnoreCase("echo")) {
 					writer.write(("+ECHO: " + cmd.get(1).trim() + "\r\n").getBytes());
-//					System.out.println(cmd);
+					System.out.println(cmd);
 					break;
 				} else if (cmd.get(0).trim().equalsIgnoreCase("help")) {
 					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n".getBytes());
