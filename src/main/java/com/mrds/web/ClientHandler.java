@@ -19,15 +19,11 @@ public class ClientHandler implements Runnable {
 	public void run() {
 		try {
 			BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
-			String line;
-			StringBuilder stringBuilder = new StringBuilder();
-			while ((line = reader.readLine()) != null && !line.isEmpty()) {
-			    stringBuilder.append(line).append("\r\n");
-			}
-			String fullString = stringBuilder.toString();
-			System.out.println(fullString);
+			
+			String bulkString = RESPParser.parseRESP(reader);
+			System.out.println(bulkString);
 			OutputStream outStream = clientSocket.getOutputStream();
-			outStream.write(RESPParser.parseRESP(fullString).getBytes());
+			outStream.write(bulkString.getBytes());
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
 		}

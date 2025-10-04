@@ -1,5 +1,8 @@
 package com.mrds.util;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -14,70 +17,62 @@ public class RESPParser {
 //		String quitResponse = "*1\r\n$4\r\nQUIT\r\n";
 //		String testResponse = "1\r\n4\r\nQUIT\r\n";
 //
-//		System.out.println("Ping Response: " + parseRESP(pingResponse));
-//		System.out.println("Echo Response: " + parseRESP(echoResponse));
-//		System.out.println("Time Response: " + parseRESP(timeResponse));
-//		System.out.println("Help Response: " + parseRESP(helpResponse));
-//		System.out.println("Quit Response: " + parseRESP(quitResponse));
-//		System.out.println("Improper Response: " + parseRESP(testResponse));
+//		try {
+//		System.out.println("Ping Response: " + parseRESP(new BufferedReader(new StringReader(pingResponse))));
+//		System.out.println("Echo Response: " + parseRESP(new BufferedReader(new StringReader(echoResponse))));
+//		System.out.println("Time Response: " + parseRESP(new BufferedReader(new StringReader(timeResponse))));
+//		System.out.println("Help Response: " + parseRESP(new BufferedReader(new StringReader(helpResponse))));
+//		System.out.println("Quit Response: " + parseRESP(new BufferedReader(new StringReader(quitResponse))));
+//		System.out.println("Improper Response: " + parseRESP(new BufferedReader(new StringReader(testResponse))));
+//		} catch (Exception e) {
+//			// TODO: handle exception
+//			System.out.println(e.getMessage());
+//		}
 //	}
 
-	public static String parseRESP(String input) {
-		if(!(input.contains("$") & input.startsWith("*")) ) {
-			return "-ERR Invalid Format\r\n";
+	public static String parseRESP(BufferedReader reader) throws IOException   {
+		String line;
+		while (true) {
+
+			line = reader.readLine();
+
+			if (line == null || line.isEmpty()) {
+				continue;
+			}
+
+			if (line.startsWith("*")) {
+				int argsCount = Integer.parseInt(line.substring(1));
+				String[] args = new String[argsCount];
+
+				for (int i = 0; i < argsCount; i++) {
+					reader.readLine(); // skip $<length>
+					args[i] = reader.readLine();
+				}
+
+				String command = args[0].toUpperCase();
+
+				if (command.equalsIgnoreCase("echo") && args.length == 2) {
+					return generateEchoResponse(args[1]);
+				}
+
+				switch (command.toUpperCase()) {
+				case "PING":
+					return "+PONG\r\n";
+				case "TIME":
+					return generateTimeResponse();
+				case "HELP":
+					return generateHelpResponse();
+				case "QUIT":
+					return "+OK\r\n";
+				default:
+					return "-ERR unknown command\r\n";
+				}
+			}
 		}
-		int position = 0;
-
-		int arrayLength = parseArrayLength(input, position);
-		position += String.valueOf(arrayLength).length() + 3;
-
-		String command = "";
-		int bulkStringLength = parseBulkStringLength(input, position);
-		position += String.valueOf(bulkStringLength).length() + 3;
-
-		// Extract the actual string
-		command = extractBulkString(input, position, bulkStringLength);
-		position += bulkStringLength + 2;
-
-		// Step 3: Respond based on the command
-		switch (command.toUpperCase()) {
-		case "PING":
-			return "+PONG\r\n";
-		case "ECHO":
-			return generateEchoResponse(input, position);
-		case "TIME":
-			return generateTimeResponse();
-		case "HELP":
-			return generateHelpResponse();
-		case "QUIT":
-			return "+OK\r\n";
-		default:
-			return "-ERR unknown command\r\n";
-		}
 	}
 
-	private static int parseArrayLength(String input, int position) {
-		int endPos = input.indexOf("\r\n", position);
-		String lengthStr = input.substring(position + 1, endPos); // skip the '*'
-		return Integer.parseInt(lengthStr);
-	}
-
-	private static int parseBulkStringLength(String input, int position) {
-		int endPos = input.indexOf("\r\n", position);
-		String lengthStr = input.substring(position + 1, endPos); // skip the '$'
-		return Integer.parseInt(lengthStr);
-	}
-
-	private static String extractBulkString(String input, int position, int length) {
-		return input.substring(position, position + length);
-	}
-
-	private static String generateEchoResponse(String input, int position) {
-		int bulkStringLength = parseBulkStringLength(input, position);
-		position += String.valueOf(bulkStringLength).length() + 3;
-
-		String messageToEcho = extractBulkString(input, position, bulkStringLength);
-		return "$" + bulkStringLength + "\r\n" + messageToEcho + "\r\n";
+	private static String generateEchoResponse(String message) {
+		return "$" + message.length() + "\r\n" + message + "\r\n";
 	}
 
 	private static String generateTimeResponse() {
