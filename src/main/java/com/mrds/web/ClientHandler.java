@@ -34,23 +34,23 @@ public class ClientHandler implements Runnable{
 				OutputStream writer = clientSocket.getOutputStream();
 				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n".getBytes());
-					break;
+//					break;
 				} else if (cmd.get(0).trim().equalsIgnoreCase("time")) {
 					writer.write(("+TIME: " + LocalDateTime.now() + "\r\n").getBytes());
-					break;
+//					break;
 				} else if (cmd.get(0).trim().toLowerCase().equalsIgnoreCase("echo")) {
 					writer.write(("+ECHO: " + cmd.get(1).trim() + "\r\n").getBytes());
 					System.out.println(cmd);
-					break;
+//					break;
 				} else if (cmd.get(0).trim().equalsIgnoreCase("help")) {
 					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n".getBytes());
-					break;
+//					break;
 				} else if (cmd.get(0).trim().equalsIgnoreCase("quit")) {
 					writer.write("+BYE\r\n".getBytes());
-					break;
+//					break;
 				}
-//				writer.flush();
 			}
+//				writer.flush();
 //			writer.write("-ERR unknown command\r\n".getBytes());
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
