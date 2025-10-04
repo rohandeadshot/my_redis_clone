@@ -47,6 +47,7 @@ public class WebConnection {
 			while (cmd.size() > 0) {
 				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n");
+					break;
 				} else if (cmd.get(0).trim().equalsIgnoreCase("time")) {
 					writer.write("+TIME: " + LocalDateTime.now() + "\r\n");
 				} else if (cmd.get(0).trim().toLowerCase().startsWith("echo ")) {
