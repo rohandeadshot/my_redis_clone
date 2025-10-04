@@ -43,8 +43,8 @@ public class WebConnection {
 		try (BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 				BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));) {
 //			socket.setSoTimeout(30000); 
-			String line = reader.readLine();
-			List<String> cmd = Util.parseRESP(line);
+			List<String> cmd = Util.parseRESP(reader);
+			System.out.println(cmd);
 			while (cmd.size() > 0) {
 				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n");
