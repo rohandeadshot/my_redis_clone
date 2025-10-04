@@ -25,17 +25,18 @@ public class ClientHandler implements Runnable{
 				BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(this.clientSocket.getOutputStream()));) {
 //			socket.setSoTimeout(30000); 
 			List<String> cmd = Util.parseRESP(reader);
-			while (cmd.size() > 0) {
-				if (cmd.get(0).trim().equalsIgnoreCase("ping")) {
+			String line;
+			while ((line = reader.readLine()) != null ) {
+				if (line.trim().equalsIgnoreCase("ping")) {
 					writer.write("+PONG\r\n");
 					break;
-				} else if (cmd.get(0).trim().equalsIgnoreCase("time")) {
+				} else if (line.trim().equalsIgnoreCase("time")) {
 					writer.write("+TIME: " + LocalDateTime.now() + "\r\n");
-				} else if (cmd.get(0).trim().toLowerCase().startsWith("echo ")) {
+				} else if (line.trim().toLowerCase().startsWith("echo ")) {
 					writer.write("+ECHO: " + cmd.get(1).trim() + "\r\n");
-				} else if (cmd.get(0).trim().equalsIgnoreCase("help")) {
+				} else if (line.trim().equalsIgnoreCase("help")) {
 					writer.write("+COMMANDS: ping, time, echo <msg>, quit\r\n");
-				} else if (cmd.get(0).trim().equalsIgnoreCase("quit")) {
+				} else if (line.trim().equalsIgnoreCase("quit")) {
 					writer.write("+BYE\r\n");
 					break;
 				} else {
