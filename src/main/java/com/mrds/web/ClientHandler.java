@@ -21,7 +21,6 @@ public class ClientHandler implements Runnable {
 			BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
 			
 			String bulkString = RESPParser.parseRESP(reader);
-			System.out.println(bulkString);
 			OutputStream outStream = clientSocket.getOutputStream();
 			outStream.write(bulkString.getBytes());
 		} catch (Exception e) {
