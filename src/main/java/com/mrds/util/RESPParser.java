@@ -2,6 +2,7 @@ package com.mrds.util;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -29,8 +30,9 @@ public class RESPParser {
 //		}
 //	}
 
-	public static String parseRESP(BufferedReader reader) throws IOException   {
+	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException   {
 		String line;
+		String parsedRESP;
 		while (true) {
 
 			line = reader.readLine();
@@ -51,20 +53,32 @@ public class RESPParser {
 				String command = args[0].toUpperCase();
 
 				if (command.equalsIgnoreCase("echo") && args.length == 2) {
-					return generateEchoResponse(args[1]);
+					parsedRESP = generateEchoResponse(args[1]);
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				}
 
 				switch (command.toUpperCase()) {
 				case "PING":
-					return "+PONG\r\n";
+					parsedRESP = "+PONG\r\n";
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				case "TIME":
-					return generateTimeResponse();
+					parsedRESP = generateTimeResponse();
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				case "HELP":
-					return generateHelpResponse();
+					parsedRESP = generateHelpResponse();
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				case "QUIT":
-					return "+OK\r\n";
+					parsedRESP = "+OK\r\n";
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				default:
-					return "-ERR unknown command\r\n";
+					parsedRESP = "-ERR unknown command\r\n";
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				}
 			}
 		}
