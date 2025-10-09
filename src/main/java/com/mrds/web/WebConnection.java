@@ -6,24 +6,16 @@ import java.net.Socket;
 
 public class WebConnection {
 
-	private Socket clientSocket = null;
+//	private Socket clientSocket = null;
 
 	public void createConnection(ServerSocket serverSocket) {
 		try {
 			while (true) {
-				clientSocket = serverSocket.accept();
+				Socket clientSocket = serverSocket.accept();
 				new Thread(new ClientHandler(clientSocket)).start();
 			}
 		} catch (IOException e) {
 			System.out.println("IOException: " + e.getMessage());
-		} finally {
-			try {
-				if (clientSocket != null) {
-					clientSocket.close();
-				}
-			} catch (IOException e) {
-				System.out.println("IOException: " + e.getMessage());
-			}
 		}
 	}
 }
