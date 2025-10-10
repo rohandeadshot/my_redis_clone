@@ -22,7 +22,7 @@ public class ClientHandler implements Runnable {
 			BufferedReader reader = new BufferedReader(new InputStreamReader(this.clientSocket.getInputStream()));
 			OutputStream outStream = clientSocket.getOutputStream();
 			String bulkString = RESPParser.parseRESP(reader,outStream);
-			System.out.println(bulkString);
+//			System.out.println(bulkString);
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
 		} finally {

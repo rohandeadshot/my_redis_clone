@@ -32,10 +32,10 @@ public class RESPParser {
 
 	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException   {
 		String line;
-		String parsedRESP;
-		while (true) {
+		String parsedRESP = "";
+		while ((line = reader.readLine())!= null) {
 
-			line = reader.readLine();
+//			line = reader.readLine();
 
 			if (line == null || line.isEmpty()) {
 				continue;
@@ -82,6 +82,8 @@ public class RESPParser {
 				}
 			}
 		}
+		return parsedRESP;
+		
 	}
 
 	private static String generateEchoResponse(String message) {
