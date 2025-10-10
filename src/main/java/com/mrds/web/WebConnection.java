@@ -16,6 +16,16 @@ public class WebConnection {
 			}
 		} catch (IOException e) {
 			System.out.println("IOException: " + e.getMessage());
+		} 
+	}
+	
+	private void closeConnection(Socket clientSocket) {
+		try {
+			if (clientSocket != null) {
+				clientSocket.close();
+			}
+		} catch (IOException e) {
+			System.out.println("IOException: " + e.getMessage());
 		}
 	}
 }
