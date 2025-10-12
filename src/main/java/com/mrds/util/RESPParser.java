@@ -33,7 +33,7 @@ public class RESPParser {
 				String command = args[0].toUpperCase();
 
 				if (command.equalsIgnoreCase("echo") && args.length == 2) {
-					parsedRESP = generateEchoResponse(args[1]);
+					parsedRESP = generateMessageResponse(args[1]);
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
@@ -47,7 +47,7 @@ public class RESPParser {
 
 				switch (command.toUpperCase()) {
 				case "GET":
-					parsedRESP =  rMap.getData(args[1]);
+					parsedRESP = generateMessageResponse(rMap.getData(args[1]));
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				case "PING":
@@ -77,7 +77,7 @@ public class RESPParser {
 		
 	}
 
-	private static String generateEchoResponse(String message) {
+	private static String generateMessageResponse(String message) {
 		return "$" + message.length() + "\r\n" + message + "\r\n";
 	}
 
