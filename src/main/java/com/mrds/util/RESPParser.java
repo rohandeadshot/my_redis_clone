@@ -7,13 +7,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class RESPParser {
-	
-	private static RMapData  rMap = new RMapData();
 
-	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException   {
+	private static RMapData rMap = new RMapData();
+
+	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException {
 		String line;
 		String parsedRESP = "";
-		while ((line = reader.readLine())!= null) {
+		while ((line = reader.readLine()) != null) {
 
 //			line = reader.readLine();
 
@@ -32,17 +32,21 @@ public class RESPParser {
 
 				String command = args[0].toUpperCase();
 
-				if (command.equalsIgnoreCase("echo") && args.length == 2) {
+				if (command.equalsIgnoreCase("echo") && argsCount== 2) {
 					parsedRESP = generateMessageResponse(args[1]);
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
-				
-				if(command.equalsIgnoreCase("set") & args.length >2) {
-					rMap.setData(args[1], args[2]);
-					parsedRESP = "+OK\r\n";
-					outStream.write(parsedRESP.getBytes());
-					return parsedRESP;
+
+				if (command.equalsIgnoreCase("set")) {
+					if (argsCount == 3) {
+						rMap.setData(args[1], args[2]);
+						parsedRESP = "+OK\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					} else if(argsCount >3){
+						
+					}
 				}
 
 				switch (command.toUpperCase()) {
@@ -74,7 +78,7 @@ public class RESPParser {
 			}
 		}
 		return parsedRESP;
-		
+
 	}
 
 	private static String generateMessageResponse(String message) {
