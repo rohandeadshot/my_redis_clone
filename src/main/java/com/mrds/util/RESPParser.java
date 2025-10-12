@@ -7,28 +7,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class RESPParser {
-
-//	public static void main(String[] args) {
-//		// Test commands
-//		String pingResponse = "*1\r\n$4\r\nPING\r\n";
-//		String echoResponse = "*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n";
-//		String timeResponse = "*1\r\n$4\r\nTIME\r\n";
-//		String helpResponse = "*1\r\n$4\r\nHELP\r\n";
-//		String quitResponse = "*1\r\n$4\r\nQUIT\r\n";
-//		String testResponse = "1\r\n4\r\nQUIT\r\n";
-//
-//		try {
-//		System.out.println("Ping Response: " + parseRESP(new BufferedReader(new StringReader(pingResponse))));
-//		System.out.println("Echo Response: " + parseRESP(new BufferedReader(new StringReader(echoResponse))));
-//		System.out.println("Time Response: " + parseRESP(new BufferedReader(new StringReader(timeResponse))));
-//		System.out.println("Help Response: " + parseRESP(new BufferedReader(new StringReader(helpResponse))));
-//		System.out.println("Quit Response: " + parseRESP(new BufferedReader(new StringReader(quitResponse))));
-//		System.out.println("Improper Response: " + parseRESP(new BufferedReader(new StringReader(testResponse))));
-//		} catch (Exception e) {
-//			// TODO: handle exception
-//			System.out.println(e.getMessage());
-//		}
-//	}
+	
+	private static RMapData  rMap = new RMapData();
 
 	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException   {
 		String line;
@@ -57,8 +37,19 @@ public class RESPParser {
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
+				
+				if(command.equalsIgnoreCase("set") & args.length >2) {
+					rMap.setData(args[1], args[2]);
+					parsedRESP = "+OK\r\n";
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
+				}
 
 				switch (command.toUpperCase()) {
+				case "GET":
+					parsedRESP =  rMap.getData(args[1]);
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
 				case "PING":
 					parsedRESP = "+PONG\r\n";
 					outStream.write(parsedRESP.getBytes());

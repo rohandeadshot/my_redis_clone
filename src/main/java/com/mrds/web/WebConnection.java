@@ -12,7 +12,6 @@ public class WebConnection {
 		try {
 			while (!serverSocket.isClosed()) {
 				clientSocket = serverSocket.accept();
-				System.out.println("creating new thread");
 				new Thread(new ClientHandler(clientSocket)).start();
 			}
 		} catch (IOException e) {
