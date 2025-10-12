@@ -45,7 +45,10 @@ public class RESPParser {
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else if(argsCount >3){
-						
+						rMap.setData(args[1], args[2],args[3],args[4]);
+						parsedRESP = "+OK\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
 					}
 				}
 
@@ -71,7 +74,7 @@ public class RESPParser {
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				default:
-					parsedRESP = "-ERR unknown command\r\n";
+					parsedRESP = "*3$4-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
