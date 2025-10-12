@@ -85,7 +85,8 @@ public class RESPParser {
 	}
 
 	private static String generateMessageResponse(String message) {
-		return "$" + message.length() + "\r\n" + message + "\r\n";
+		if(message.length() !=0 ) return "$" + message.length() + "\r\n" + message + "\r\n";
+		else return "$-1\r\n";
 	}
 
 	private static String generateTimeResponse() {

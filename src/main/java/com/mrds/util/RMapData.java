@@ -11,7 +11,7 @@ public class RMapData {
 
 	public String getData(String key) {
 		if(this.map.containsKey(key)) return this.map.get(key);
-		else return "$5\r\n$-1\r\n";
+		else return "";
 	}
 
 	public void setData(String key,String value) {
