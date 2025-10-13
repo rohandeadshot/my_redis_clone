@@ -13,6 +13,7 @@ public class RListData {
 	}
 	
 	public Integer setData(String list,String value) {
+		if(!this.mapList.containsKey(list)) this.mapList.put(list,new ArrayList<String>());
 		this.mapList.get(list).add(value);
 		return this.mapList.get(list).size();
 	}
