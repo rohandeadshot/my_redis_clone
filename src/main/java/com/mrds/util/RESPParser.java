@@ -7,8 +7,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class RESPParser {
-
+	
 	private static RMapData rMap = new RMapData();
+	private static RListData rList = new RListData();
 
 	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException {
 		String line;
@@ -32,7 +33,7 @@ public class RESPParser {
 
 				String command = args[0].toUpperCase();
 
-				if (command.equalsIgnoreCase("echo") && argsCount== 2) {
+				if (command.equalsIgnoreCase("echo") && argsCount == 2) {
 					parsedRESP = generateMessageResponse(args[1]);
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
@@ -44,15 +45,26 @@ public class RESPParser {
 						parsedRESP = "+OK\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
-					} else if(argsCount >3){
-						rMap.setData(args[1], args[2],args[3],args[4]);
+					} else if (argsCount > 3) {
+						rMap.setData(args[1], args[2], args[3], args[4]);
 						parsedRESP = "+OK\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
 				}
 
-				switch (command.toUpperCase()) {
+				if (command.equalsIgnoreCase("rpush")) {
+					if (argsCount == 3) {
+						Integer size = rList.setData(args[1], args[2]);
+						parsedRESP = ":"+size+"\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					} else {
+						continue;
+					}
+				}
+
+				switch (command) {
 				case "GET":
 					parsedRESP = generateMessageResponse(rMap.getData(args[1]));
 					outStream.write(parsedRESP.getBytes());
@@ -74,7 +86,7 @@ public class RESPParser {
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				default:
-					parsedRESP = "*3$4-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
+					parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
@@ -85,8 +97,10 @@ public class RESPParser {
 	}
 
 	private static String generateMessageResponse(String message) {
-		if(message.length() !=0 ) return "$" + message.length() + "\r\n" + message + "\r\n";
-		else return "$-1\r\n";
+		if (message.length() != 0)
+			return "$" + message.length() + "\r\n" + message + "\r\n";
+		else
+			return "$-1\r\n";
 	}
 
 	private static String generateTimeResponse() {
