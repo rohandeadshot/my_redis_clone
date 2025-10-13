@@ -54,7 +54,7 @@ public class RESPParser {
 				}
 
 				if (command.equalsIgnoreCase("rpush")) {
-					if (argsCount == 3) {
+					if (argsCount >= 3) {
 						Integer size = rList.setData(args[1], args);
 						parsedRESP = ":"+size+"\r\n";
 						outStream.write(parsedRESP.getBytes());
