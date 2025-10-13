@@ -12,9 +12,17 @@ public class RListData {
 		return null;
 	}
 	
-	public Integer setData(String list,String value) {
+	public Integer setData(String list,String[] value) {
 		if(!this.mapList.containsKey(list)) this.mapList.put(list,new ArrayList<String>());
-		this.mapList.get(list).add(value);
+		this.mapList.get(list).addAll(returnElements(value));
 		return this.mapList.get(list).size();
+	}
+	
+	private ArrayList<String> returnElements(String []args){
+		ArrayList<String> lst = new ArrayList<>();
+		for(int i=2;i<args.length;i++) {
+			lst.add(args[i]);
+		}
+		return lst;
 	}
 }
