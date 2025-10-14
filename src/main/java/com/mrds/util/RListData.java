@@ -20,7 +20,7 @@ public class RListData {
 		Integer startIndex = Integer.parseInt(start);
 		Integer stopIndex = Integer.parseInt(stop);
 		if (stopIndex > lst.size()) {
-			stopIndex = lst.size();
+			stopIndex = lst.size()-1;
 		}
 		if (startIndex < 0) {
 			startIndex = lst.size() + startIndex;
@@ -29,7 +29,7 @@ public class RListData {
 			stopIndex = lst.size()+ stopIndex;
 		}
 		ArrayList<String> elements = new ArrayList<>();
-		for (int i = startIndex; i < stopIndex; i++) {
+		for (int i = startIndex; i <= stopIndex; i++) {
 			elements.add(lst.get(i));
 		}
 		return elements;
