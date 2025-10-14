@@ -23,10 +23,10 @@ public class RListData {
 			stopIndex = lst.size()-1;
 		}
 		if (startIndex < 0) {
-			startIndex = lst.size() + startIndex;
+			startIndex = (lst.size() -1) + startIndex;
 		}
 		if (stopIndex < 0) {
-			stopIndex = lst.size()+ stopIndex;
+			stopIndex = (lst.size()-1)+ stopIndex;
 		}
 		ArrayList<String> elements = new ArrayList<>();
 		for (int i = startIndex; i <= stopIndex; i++) {
