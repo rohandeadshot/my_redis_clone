@@ -23,7 +23,7 @@ public class RListData {
 			stopIndex = lst.size()-1;
 		}
 		if (startIndex < 0) {
-			startIndex = (lst.size() -1) + startIndex;
+			startIndex = lst.size()+ startIndex;
 		}
 		if (stopIndex < 0) {
 			stopIndex = lst.size()+ stopIndex;
