@@ -20,16 +20,16 @@ public class RListData {
 		Integer startIndex = Integer.parseInt(start);
 		Integer stopIndex = Integer.parseInt(stop);
 		if (stopIndex > lst.size()) {
-			return null;
+			stopIndex = lst.size();
 		}
 		if (startIndex < 0) {
-			startIndex = (lst.size() - 1) + startIndex;
+			startIndex = lst.size() + startIndex;
 		}
 		if (stopIndex < 0) {
-			stopIndex = (lst.size() - 1) + stopIndex;
+			stopIndex = lst.size()+ stopIndex;
 		}
 		ArrayList<String> elements = new ArrayList<>();
-		for (int i = startIndex; i <= stopIndex; i++) {
+		for (int i = startIndex; i < stopIndex; i++) {
 			elements.add(lst.get(i));
 		}
 		return elements;
