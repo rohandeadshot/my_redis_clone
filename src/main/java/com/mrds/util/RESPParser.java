@@ -62,7 +62,7 @@ public class RESPParser {
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else {
-						parsedRESP = "*0\r\n";
+						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
@@ -78,7 +78,7 @@ public class RESPParser {
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
 						} else {
-							parsedRESP = "*3\r\n$4\r\n-ERR\r\n$5\r\nRANGE\r\n$8\r\nEXCEEDED\r\n";
+							parsedRESP = "*0\r\n";
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
 						}
