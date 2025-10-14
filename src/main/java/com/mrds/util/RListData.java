@@ -24,9 +24,11 @@ public class RListData {
 		}
 		if (startIndex < 0) {
 			startIndex = lst.size()+ startIndex;
+			if(startIndex<0) startIndex=0;
 		}
 		if (stopIndex < 0) {
 			stopIndex = lst.size()+ stopIndex;
+			if(stopIndex<0) stopIndex=0;
 		}
 		ArrayList<String> elements = new ArrayList<>();
 		for (int i = startIndex; i <= stopIndex; i++) {
