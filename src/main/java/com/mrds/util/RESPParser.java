@@ -5,9 +5,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 public class RESPParser {
-	
+
 	private static RMapData rMap = new RMapData();
 	private static RListData rList = new RListData();
 
@@ -55,15 +56,38 @@ public class RESPParser {
 
 				if (command.equalsIgnoreCase("rpush")) {
 					if (argsCount >= 3) {
+						System.out.println();
 						Integer size = rList.setData(args[1], args);
-						parsedRESP = ":"+size+"\r\n";
+						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else {
-						continue;
+						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
 					}
 				}
-
+				if (command.equalsIgnoreCase("lrange")) {
+					if (argsCount == 4) {
+						ArrayList<String> elements = rList.getData(args[1], args[2], args[3]);
+						if (elements != null) {
+							parsedRESP = "*" + elements.size() + "\r\n";
+							for (int i = 0; i < elements.size(); i++) {
+								parsedRESP += generateMessageResponse(elements.get(i));
+							}
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						} else {
+							parsedRESP = "*3\r\n$4\r\n-ERR\r\n$5\r\nRANGE\r\n$8\r\nEXCEEDED\r\n";
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						}
+					} else {
+						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+				}
 				switch (command) {
 				case "GET":
 					parsedRESP = generateMessageResponse(rMap.getData(args[1]));

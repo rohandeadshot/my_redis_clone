@@ -4,23 +4,49 @@ import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RListData {
-	
-	private ConcurrentHashMap<String,ArrayList<String>> mapList = new ConcurrentHashMap<>();
-	
-	public ArrayList<String> getListData(String key) {
-		if(this.mapList.containsKey(key)) return this.mapList.get(key);
+
+	private ConcurrentHashMap<String, ArrayList<String>> mapList = new ConcurrentHashMap<>();
+
+	private ArrayList<String> getListData(String key) {
+		if (this.mapList.containsKey(key))
+			return this.mapList.get(key);
 		return null;
 	}
-	
-	public Integer setData(String list,String[] value) {
-		if(!this.mapList.containsKey(list)) this.mapList.put(list,new ArrayList<String>());
+
+	public ArrayList<String> getData(String list, String start, String stop) {
+
+		ArrayList<String> lst = this.getListData(list);
+		if(lst==null) return null;
+		Integer startIndex = Integer.parseInt(start);
+		Integer stopIndex = Integer.parseInt(stop);
+		if (stopIndex > lst.size()) {
+			return null;
+		}
+		if (startIndex < 0) {
+			startIndex = (lst.size() - 1) + startIndex;
+		}
+		if (stopIndex < 0) {
+			stopIndex = (lst.size() - 1) + stopIndex;
+		}
+		ArrayList<String> elements = new ArrayList<>();
+		for (int i = startIndex; i <= stopIndex; i++) {
+			elements.add(lst.get(i));
+		}
+		return elements;
+
+	}
+
+	public Integer setData(String list, String[] value) {
+		if (!this.mapList.containsKey(list))
+			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(returnElements(value));
+		System.out.println(this.mapList.get(list));
 		return this.mapList.get(list).size();
 	}
-	
-	private ArrayList<String> returnElements(String []args){
+
+	private ArrayList<String> returnElements(String[] args) {
 		ArrayList<String> lst = new ArrayList<>();
-		for(int i=2;i<args.length;i++) {
+		for (int i = 2; i < args.length; i++) {
 			lst.add(args[i]);
 		}
 		return lst;

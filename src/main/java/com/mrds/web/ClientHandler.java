@@ -23,7 +23,6 @@ public class ClientHandler implements Runnable {
 				) {
 			String bulkString;
 			while((bulkString= RESPParser.parseRESP(reader,outStream))!=null) {
-				System.out.println(bulkString);
 			}
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
