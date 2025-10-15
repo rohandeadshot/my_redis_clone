@@ -45,10 +45,26 @@ public class RListData {
 		System.out.println(this.mapList.get(list));
 		return this.mapList.get(list).size();
 	}
+	
+	public Integer setData( String[] value,String list) {
+		if (!this.mapList.containsKey(list))
+			this.mapList.put(list, new ArrayList<String>());
+		this.mapList.get(list).addAll(0,returnElementsInversed(value));
+		System.out.println(this.mapList.get(list));
+		return this.mapList.get(list).size();
+	}
 
 	private ArrayList<String> returnElements(String[] args) {
 		ArrayList<String> lst = new ArrayList<>();
 		for (int i = 2; i < args.length; i++) {
+			lst.add(args[i]);
+		}
+		return lst;
+	}
+	
+	private ArrayList<String> returnElementsInversed(String[] args) {
+		ArrayList<String> lst = new ArrayList<>();
+		for (int i = args.length-1; i >= 2; i--) {
 			lst.add(args[i]);
 		}
 		return lst;
