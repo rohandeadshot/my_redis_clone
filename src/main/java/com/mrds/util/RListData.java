@@ -37,12 +37,16 @@ public class RListData {
 		return elements;
 
 	}
-
+	
+	public Integer getListLength(String list) {
+		if (!this.mapList.containsKey(list)) return 0;
+		return this.getListData(list).size();
+	}
 	public Integer setData(String list, String[] value) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(returnElements(value));
-		System.out.println(this.mapList.get(list));
+//		System.out.println(this.mapList.get(list));
 		return this.mapList.get(list).size();
 	}
 	
@@ -50,7 +54,7 @@ public class RListData {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(0,returnElementsInversed(value));
-		System.out.println(this.mapList.get(list));
+//		System.out.println(this.mapList.get(list));
 		return this.mapList.get(list).size();
 	}
 

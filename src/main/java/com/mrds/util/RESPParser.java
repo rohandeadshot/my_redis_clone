@@ -53,10 +53,20 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
-
+				if (command.equalsIgnoreCase("llen")) {
+					if (argsCount == 2) {
+						Integer size = rList.getListLength(args[1]);
+						parsedRESP = ":" + size + "\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					} else {
+						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+				}
 				if (command.equalsIgnoreCase("rpush")) {
 					if (argsCount >= 3) {
-						System.out.println();
 						Integer size = rList.setData(args[1], args);
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
@@ -69,7 +79,6 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("lpush")) {
 					if (argsCount >= 3) {
-						System.out.println();
 						Integer size = rList.setData(args,args[1]);
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
