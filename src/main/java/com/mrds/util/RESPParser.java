@@ -53,6 +53,18 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
+				if (command.equalsIgnoreCase("lpop")) {
+					if (argsCount == 2) {
+						String element = rList.popElement(args[1]);
+						parsedRESP = generateMessageResponse(element);
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					} else {
+						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+				}
 				if (command.equalsIgnoreCase("llen")) {
 					if (argsCount == 2) {
 						Integer size = rList.getListLength(args[1]);
@@ -143,7 +155,7 @@ public class RESPParser {
 	}
 
 	private static String generateMessageResponse(String message) {
-		if (message.length() != 0)
+		if (message.length() != 0 & message != null)
 			return "$" + message.length() + "\r\n" + message + "\r\n";
 		else
 			return "$-1\r\n";

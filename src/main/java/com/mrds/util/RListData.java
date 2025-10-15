@@ -38,10 +38,15 @@ public class RListData {
 
 	}
 	
+	public String popElement(String list) {
+		return this.getListData(list).removeFirst();
+	}
+	
 	public Integer getListLength(String list) {
 		if (!this.mapList.containsKey(list)) return 0;
 		return this.getListData(list).size();
 	}
+	
 	public Integer setData(String list, String[] value) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
