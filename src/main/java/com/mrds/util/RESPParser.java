@@ -61,7 +61,7 @@ public class RESPParser {
 						return parsedRESP;
 					} else if(argsCount==3) {
 						String[] elements = rList.popElements(args[1],args[2]);
-						parsedRESP = generateMessageResponse(elements);
+						parsedRESP = "*"+elements.length+"\r\n"+generateMessageResponse(elements);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
