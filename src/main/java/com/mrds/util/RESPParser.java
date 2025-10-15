@@ -59,7 +59,13 @@ public class RESPParser {
 						parsedRESP = generateMessageResponse(element);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
-					} else {
+					} else if(argsCount==3) {
+						String[] elements = rList.popElements(args[1],args[2]);
+						parsedRESP = generateMessageResponse(elements);
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+					else {
 						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -152,6 +158,14 @@ public class RESPParser {
 		}
 		return parsedRESP;
 
+	}
+	
+	private static String generateMessageResponse(String[] messages) {
+		String returnResp="";
+		for(int i=0;i<messages.length;i++) {
+			returnResp += generateMessageResponse(messages[i]);
+		}
+		return returnResp;
 	}
 
 	private static String generateMessageResponse(String message) {

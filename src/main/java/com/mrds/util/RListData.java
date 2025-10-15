@@ -41,7 +41,15 @@ public class RListData {
 	public String popElement(String list) {
 		return this.getListData(list).removeFirst();
 	}
-	
+	public String[] popElements(String list,String num) {
+		Integer removalCount = Integer.parseInt(num);
+		String [] arrElements = new String[removalCount];
+		
+		for(int i=0;i<removalCount;i++) {
+			arrElements[i]= this.getListData(list).removeFirst();
+		}
+		return arrElements;
+	}
 	public Integer getListLength(String list) {
 		if (!this.mapList.containsKey(list)) return 0;
 		return this.getListData(list).size();
