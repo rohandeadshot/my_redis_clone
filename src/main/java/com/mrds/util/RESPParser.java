@@ -80,6 +80,7 @@ public class RESPParser {
 							return parsedRESP;
 						}
 						parsedRESP = generateMessageResponse(element);
+						parsedRESP = "*1\r\n"+parsedRESP;
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
