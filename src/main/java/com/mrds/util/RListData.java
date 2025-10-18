@@ -1,7 +1,12 @@
 package com.mrds.util;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class RListData {
 
@@ -16,58 +21,95 @@ public class RListData {
 	public ArrayList<String> getData(String list, String start, String stop) {
 
 		ArrayList<String> lst = this.getListData(list);
-		if(lst==null) return null;
+		if (lst == null)
+			return null;
 		Integer startIndex = Integer.parseInt(start);
 		Integer stopIndex = Integer.parseInt(stop);
 		if (stopIndex > lst.size()) {
-			stopIndex = lst.size()-1;
+			stopIndex = lst.size() - 1;
 		}
 		if (startIndex < 0) {
-			startIndex = lst.size()+ startIndex;
-			if(startIndex<0) startIndex=0;
+			startIndex = lst.size() + startIndex;
+			if (startIndex < 0)
+				startIndex = 0;
 		}
 		if (stopIndex < 0) {
-			stopIndex = lst.size()+ stopIndex;
-			if(stopIndex<0) stopIndex=0;
+			stopIndex = lst.size() + stopIndex;
+			if (stopIndex < 0)
+				stopIndex = 0;
 		}
 		ArrayList<String> elements = new ArrayList<>();
 		for (int i = startIndex; i <= stopIndex; i++) {
 			elements.add(lst.get(i));
 		}
 		return elements;
-
 	}
-	
+
+	public String blPopElement(String list, String time) {
+		String returnValue="";
+		Integer timeout = Integer.parseInt(time);
+		
+		LocalTime now = LocalTime.now();
+		LocalTime delay = now.plusSeconds(timeout);
+
+		ExecutorService executeor = Executors.newSingleThreadExecutor();
+
+		Callable<String> task = () -> {
+			if(this.getListData(list).size()>=1) return this.popElement(list);
+			if(timeout == 0) {
+				while(true) {
+					if(this.getListData(list).size()>=1) return this.popElement(list);
+				}
+			} else {
+				while(true) {
+					if(LocalTime.now() == delay) return null; 
+					if(this.getListData(list).size()>=1) return this.popElement(list);
+				}
+			}
+		};
+		Future<String> future = executeor.submit(task);
+		try {
+			returnValue = future.get();
+		} catch (Exception e) {
+			System.out.println(e.getStackTrace());
+		} finally {
+			executeor.shutdown();
+		}
+
+		return returnValue;
+	}
+
 	public String popElement(String list) {
 		return this.getListData(list).removeFirst();
 	}
-	public String[] popElements(String list,String num) {
+
+	public String[] popElements(String list, String num) {
 		Integer removalCount = Integer.parseInt(num);
-		String [] arrElements = new String[removalCount];
-		
-		for(int i=0;i<removalCount;i++) {
-			arrElements[i]= this.getListData(list).removeFirst();
+		String[] arrElements = new String[removalCount];
+
+		for (int i = 0; i < removalCount; i++) {
+			arrElements[i] = this.getListData(list).removeFirst();
 		}
 		return arrElements;
 	}
+
 	public Integer getListLength(String list) {
-		if (!this.mapList.containsKey(list)) return 0;
+		if (!this.mapList.containsKey(list))
+			return 0;
 		return this.getListData(list).size();
 	}
-	
+
 	public Integer setData(String list, String[] value) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(returnElements(value));
-//		System.out.println(this.mapList.get(list));
 		return this.mapList.get(list).size();
 	}
-	
-	public Integer setData( String[] value,String list) {
+
+	public Integer setData(String[] value, String list) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
-		this.mapList.get(list).addAll(0,returnElementsInversed(value));
-//		System.out.println(this.mapList.get(list));
+		this.mapList.get(list).addAll(0, returnElementsInversed(value));
 		return this.mapList.get(list).size();
 	}
 
@@ -78,10 +120,10 @@ public class RListData {
 		}
 		return lst;
 	}
-	
+
 	private ArrayList<String> returnElementsInversed(String[] args) {
 		ArrayList<String> lst = new ArrayList<>();
-		for (int i = args.length-1; i >= 2; i--) {
+		for (int i = args.length - 1; i >= 2; i--) {
 			lst.add(args[i]);
 		}
 		return lst;
