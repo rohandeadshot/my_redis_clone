@@ -48,9 +48,6 @@ public class RListData {
 		String []returnValue= new String[2];
 		Double timeout = Double.parseDouble(time);
 		
-		long now = System.currentTimeMillis();
-		long delay = now + (long)(timeout * 1000);
-
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
 		Runnable task = () -> {
@@ -66,6 +63,8 @@ public class RListData {
 					}
 				}
 			} else {
+				long now = System.currentTimeMillis();
+				long delay = now + (long)(timeout * 1000);
 				while(true) {
 					if(System.currentTimeMillis() == delay) {
 						returnValue[0] = null;
