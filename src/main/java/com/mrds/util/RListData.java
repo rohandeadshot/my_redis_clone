@@ -45,10 +45,11 @@ public class RListData {
 
 	public String[] blPopElement(String list, String time) {
 		String []returnValue= new String[2];
-		Integer timeout = Integer.parseInt(time);
+		Double timeout = Double.parseDouble(time);
 		
 		LocalTime now = LocalTime.now();
-		LocalTime delay = now.plusSeconds(timeout);
+		Long timeoutMillis = this.convertToMillis(timeout);
+		LocalTime delay = now.plusSeconds(timeoutMillis);
 
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
@@ -123,6 +124,12 @@ public class RListData {
 		return this.mapList.get(list).size();
 	}
 
+	private Long convertToMillis(Double time) {
+		Long millis = 0l;
+		millis = (long)(time * 1000);
+		return millis;
+	}
+	
 	private ArrayList<String> returnElements(String[] args) {
 		ArrayList<String> lst = new ArrayList<>();
 		for (int i = 2; i < args.length; i++) {
