@@ -65,10 +65,14 @@ public class RListData {
 			} else {
 				long now = System.currentTimeMillis();
 				long delay = now + (long)(timeout * 1000);
+				System.out.println("current time : " + now);
+				System.out.println("deley time : "+ delay);
 				while(true) {
 					if(System.currentTimeMillis() == delay) {
 						returnValue[0] = null;
 						returnValue[1] = null;
+						System.out.println("current time : " + System.currentTimeMillis());
+						System.out.println("deley time : "+ delay);
 						break; 
 					}
 					if(this.getListData(list).size()>=1) {
