@@ -1,11 +1,11 @@
 package com.mrds.util;
 
-import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
 
 public class RListData {
 
@@ -47,43 +47,44 @@ public class RListData {
 	public String[] blPopElement(String list, String time) {
 		String []returnValue= new String[2];
 		Double timeout = Double.parseDouble(time);
-		
+
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
-		Runnable task = () -> {
+		Callable<String[]> task = () -> {
+			String[] returnTaskValue = new String[2];
 			if(this.getListData(list).size()>=1) {
-				returnValue[0] = list;
-				returnValue[1] = this.popElement(list);
+				returnTaskValue[0] = list;
+				returnTaskValue[1] = this.popElement(list);
+				return returnTaskValue;
 			}
-			if(timeout == 0) {
+			if(timeout == 0.0) {
 				while(true) {
 					if(this.getListData(list).size()>=1) {
-						returnValue[0] = list;
-						returnValue[1] = this.popElement(list);
+						returnTaskValue[0] = list;
+						returnTaskValue[1] = this.popElement(list);
+						return returnTaskValue;
 					}
 				}
 			} else {
-				long now = System.currentTimeMillis();
-				long delay = now + (long)(timeout * 1000);
-				System.out.println("current time : " + now);
-				System.out.println("deley time : "+ delay);
+				Long now  = System.currentTimeMillis();
+				Long delay = now + (long)(timeout*1000); 
 				while(true) {
 					if(System.currentTimeMillis() == delay) {
-						returnValue[0] = null;
-						returnValue[1] = null;
-						System.out.println("current time : " + System.currentTimeMillis());
-						System.out.println("deley time : "+ delay);
-						break; 
+						returnTaskValue[0] = null;
+						returnTaskValue[1] = null;
+						return returnTaskValue; 
 					}
 					if(this.getListData(list).size()>=1) {
-						returnValue[0] = list;
-						returnValue[1] = this.popElement(list);
+						returnTaskValue[0] = list;
+						returnTaskValue[1] = this.popElement(list);
+						return returnTaskValue;
 					}
 				}
 			}
 		};
+		Future<String[]> future = executeor.submit(task);
 		try {
-			executeor.submit(task);
+			returnValue = future.get();
 		} catch (Exception e) {
 			e.printStackTrace();
 		} finally {
@@ -127,12 +128,6 @@ public class RListData {
 		return this.mapList.get(list).size();
 	}
 
-	private Long convertToMillis(Double time) {
-		Long millis = 0l;
-		millis = (long)(time * 1000);
-		return millis;
-	}
-	
 	private ArrayList<String> returnElements(String[] args) {
 		ArrayList<String> lst = new ArrayList<>();
 		for (int i = 2; i < args.length; i++) {
