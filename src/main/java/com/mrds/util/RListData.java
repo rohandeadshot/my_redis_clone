@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class RListData {
 
@@ -47,9 +48,8 @@ public class RListData {
 		String []returnValue= new String[2];
 		Double timeout = Double.parseDouble(time);
 		
-		LocalTime now = LocalTime.now();
-		Long timeoutMillis = this.convertToMillis(timeout);
-		LocalTime delay = now.plusSeconds(timeoutMillis);
+		long now = System.currentTimeMillis();
+		long delay = now + (long)(timeout * 1000);
 
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
@@ -67,7 +67,7 @@ public class RListData {
 				}
 			} else {
 				while(true) {
-					if(LocalTime.now() == delay) {
+					if(System.currentTimeMillis() == delay) {
 						returnValue[0] = null;
 						returnValue[1] = null;
 						break; 
