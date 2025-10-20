@@ -177,10 +177,11 @@ public class RESPParser {
 	}
 
 	private static String generateMessageResponse(String message) {
-		if (message.length() != 0 & message != null)
-			return "$" + message.length() + "\r\n" + message + "\r\n";
-		else
-			return "$-1\r\n";
+		
+		if(message == null) return "$-1\r\n";
+		if (message.length() == 0) return "$-1\r\n";
+		
+		return "$" + message.length() + "\r\n" + message + "\r\n";
 	}
 
 	private static String generateTimeResponse() {
