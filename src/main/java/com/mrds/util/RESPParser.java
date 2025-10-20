@@ -73,12 +73,7 @@ public class RESPParser {
 				}
 				if(command.equalsIgnoreCase("blpop")) {
 					if (argsCount == 3) {
-						String element = rList.blPopElement(args[1],args[2]);
-						if(element == null) {
-							parsedRESP = "*-1\r\n";
-							outStream.write(parsedRESP.getBytes());
-							return parsedRESP;
-						}
+						String [] element = rList.blPopElement(args[1],args[2]);
 						parsedRESP = generateMessageResponse(element);
 						parsedRESP = "*1\r\n"+parsedRESP;
 						outStream.write(parsedRESP.getBytes());

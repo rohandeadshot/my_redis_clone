@@ -2,11 +2,9 @@ package com.mrds.util;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 public class RListData {
 
@@ -45,8 +43,8 @@ public class RListData {
 		return elements;
 	}
 
-	public String blPopElement(String list, String time) {
-		String returnValue="";
+	public String[] blPopElement(String list, String time) {
+		String []returnValue= new String[2];
 		Integer timeout = Integer.parseInt(time);
 		
 		LocalTime now = LocalTime.now();
@@ -54,24 +52,36 @@ public class RListData {
 
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
-		Callable<String> task = () -> {
-			if(this.getListData(list).size()>=1) return this.popElement(list);
+		Runnable task = () -> {
+			if(this.getListData(list).size()>=1) {
+				returnValue[0] = list;
+				returnValue[1] = this.popElement(list);
+			}
 			if(timeout == 0) {
 				while(true) {
-					if(this.getListData(list).size()>=1) return this.popElement(list);
+					if(this.getListData(list).size()>=1) {
+						returnValue[0] = list;
+						returnValue[1] = this.popElement(list);
+					}
 				}
 			} else {
 				while(true) {
-					if(LocalTime.now() == delay) return null; 
-					if(this.getListData(list).size()>=1) return this.popElement(list);
+					if(LocalTime.now() == delay) {
+						returnValue[0] = null;
+						returnValue[1] = null;
+						break; 
+					}
+					if(this.getListData(list).size()>=1) {
+						returnValue[0] = list;
+						returnValue[1] = this.popElement(list);
+					}
 				}
 			}
 		};
-		Future<String> future = executeor.submit(task);
 		try {
-			returnValue = future.get();
+			executeor.submit(task);
 		} catch (Exception e) {
-			System.out.println(e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			executeor.shutdown();
 		}
