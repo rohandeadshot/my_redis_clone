@@ -67,7 +67,7 @@ public class RListData {
 				}
 			} else {
 				Long now  = System.currentTimeMillis();
-				Long delay = now + (long)(timeout*1000)+20; 
+				Long delay = now + (long)(timeout*1000); 
 				while(true) {
 					if(System.currentTimeMillis() > delay) {
 						returnTaskValue[0] = null;
@@ -79,6 +79,7 @@ public class RListData {
 						returnTaskValue[1] = this.popElement(list);
 						return returnTaskValue;
 					}
+					Thread.sleep(50);
 				}
 			}
 		};
