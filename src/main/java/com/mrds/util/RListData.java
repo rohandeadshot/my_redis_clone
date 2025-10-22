@@ -101,7 +101,7 @@ public class RListData {
 	}
 
 	public String popElement(String list) {
-		return this.getListData(list).removeFirst();
+		return (this.getListData(list).size()>=1)?this.getListData(list).removeFirst():null;
 	}
 
 	public String[] popElements(String list, String num) {
