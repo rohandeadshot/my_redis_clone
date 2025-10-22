@@ -20,8 +20,7 @@ public class RListData {
 	public ArrayList<String> getData(String list, String start, String stop) {
 
 		ArrayList<String> lst = this.getListData(list);
-		if (lst == null)
-			return null;
+		if (lst == null) return null;
 		Integer startIndex = Integer.parseInt(start);
 		Integer stopIndex = Integer.parseInt(stop);
 		if (stopIndex > lst.size()) {
@@ -47,19 +46,19 @@ public class RListData {
 	public String[] blPopElement(String list, String time) {
 		String []returnValue= new String[2];
 		Double timeout = Double.parseDouble(time);
-
 		ExecutorService executeor = Executors.newSingleThreadExecutor();
 
 		Callable<String[]> task = () -> {
 			String[] returnTaskValue = new String[2];
-			if(this.getListData(list).size()>=1) {
-				returnTaskValue[0] = list;
-				returnTaskValue[1] = this.popElement(list);
-				return returnTaskValue;
-			}
+			ArrayList<String> tempList = this.getListData(list);
 			if(timeout == 0.0) {
 				while(true) {
-					if(this.getListData(list).size()>=1) {
+					tempList = this.getListData(list);
+					if(tempList == null) {
+						Thread.sleep(50);
+						continue;
+					}
+					if(tempList.size()>=1) {
 						returnTaskValue[0] = list;
 						returnTaskValue[1] = this.popElement(list);
 						return returnTaskValue;
@@ -68,18 +67,24 @@ public class RListData {
 			} else {
 				Long now  = System.currentTimeMillis();
 				Long delay = now + (long)(timeout*1000); 
+//				System.out.println("Current time : "+now);
+//				System.out.println("Delay time : "+(delay-now)+" ms");
 				while(true) {
+					tempList = this.getListData(list);
 					if(System.currentTimeMillis() > delay) {
 						returnTaskValue[0] = null;
 						returnTaskValue[1] = null;
 						return returnTaskValue; 
 					}
-					if(this.getListData(list).size()>=1) {
+					if(tempList == null) {
+						Thread.sleep(10);
+						continue;
+					}
+					if(tempList.size()>=1) {
 						returnTaskValue[0] = list;
 						returnTaskValue[1] = this.popElement(list);
 						return returnTaskValue;
 					}
-					Thread.sleep(50);
 				}
 			}
 		};
