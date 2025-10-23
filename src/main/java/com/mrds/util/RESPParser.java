@@ -55,8 +55,13 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("type")) {
 					if (argsCount == 2) {
-						String type = getType(args[1]);
-						parsedRESP = generateMessageResponse(type);
+						String element = rMap.getData(args[1]);
+						if(element == null) {
+							parsedRESP = "+none\r\n";
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						}
+						parsedRESP = generateMessageResponse(getType(element));
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}

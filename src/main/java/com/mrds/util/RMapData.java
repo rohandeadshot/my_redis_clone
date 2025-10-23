@@ -11,7 +11,7 @@ public class RMapData {
 
 	public String getData(String key) {
 		if(this.map.containsKey(key)) return this.map.get(key);
-		else return "";
+		else return null;
 	}
 
 	public void setData(String key,String value) {
@@ -36,6 +36,5 @@ public class RMapData {
 		scheduler.shutdown();
 		
 	}
-	
 	
 }
