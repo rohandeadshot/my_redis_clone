@@ -53,30 +53,37 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
+				if (command.equalsIgnoreCase("type")) {
+					if (argsCount == 2) {
+						String type = getType(args[1]);
+						parsedRESP = generateMessageResponse(type);
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+				}
 				if (command.equalsIgnoreCase("lpop")) {
 					if (argsCount == 2) {
 						String element = rList.popElement(args[1]);
 						parsedRESP = generateMessageResponse(element);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
-					} else if(argsCount==3) {
-						String[] elements = rList.popElements(args[1],args[2]);
+					} else if (argsCount == 3) {
+						String[] elements = rList.popElements(args[1], args[2]);
 						parsedRESP = generateMessageResponse(elements);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
-					}
-					else {
+					} else {
 						parsedRESP = "*3\r\n$4\r\n-ERR\r\n$7\r\nunknown\r\n$7\r\ncommand\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
 				}
-				if(command.equalsIgnoreCase("blpop")) {
+				if (command.equalsIgnoreCase("blpop")) {
 					if (argsCount == 3) {
-						String [] element = rList.blPopElement(args[1],args[2]);
-						if(element[0] == null ||element[1]==null) {
+						String[] element = rList.blPopElement(args[1], args[2]);
+						if (element[0] == null || element[1] == null) {
 							parsedRESP = "*-1\r\n";
-						}else {
+						} else {
 							parsedRESP = generateMessageResponse(element);
 						}
 						outStream.write(parsedRESP.getBytes());
@@ -109,7 +116,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("lpush")) {
 					if (argsCount >= 3) {
-						Integer size = rList.setData(args,args[1]);
+						Integer size = rList.setData(args, args[1]);
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -171,20 +178,58 @@ public class RESPParser {
 		return parsedRESP;
 
 	}
-	
+
+	private static String getType(String input) {
+		
+		if (input == null || input.isEmpty()) {
+			return "empty";
+		}
+
+		try {
+			Double.parseDouble(input);
+			if (input.contains(".")) {
+				return "double";
+			} else {
+				Integer.parseInt(input);
+				return "integer";
+			}
+		} catch (NumberFormatException e) {
+			System.out.println(e.getMessage());
+		}
+
+		if (input.equalsIgnoreCase("true") || input.equalsIgnoreCase("false")) {
+			return "boolean";
+		}
+
+		if (input.matches("^[a-fA-F0-9]{32}$")) {
+			return "md5_hash";
+		} else if (input.matches("^[a-fA-F0-9]{40}$")) {
+			return "sha1_hash";
+		} else if (input.matches("^[a-fA-F0-9]{64}$")) {
+			return "sha256_hash";
+		}
+
+		if (input.matches("^[A-Za-z0-9+/=]+$") && input.length() % 4 == 0) {
+			return "base64_stream";
+		}
+		return "string";
+	}
+
 	private static String generateMessageResponse(String[] messages) {
-		String returnResp="";
-		for(int i=0;i<messages.length;i++) {
+		String returnResp = "";
+		for (int i = 0; i < messages.length; i++) {
 			returnResp += generateMessageResponse(messages[i]);
 		}
-		return "*"+messages.length+"\r\n"+returnResp;
+		return "*" + messages.length + "\r\n" + returnResp;
 	}
 
 	private static String generateMessageResponse(String message) {
-		
-		if(message == null) return "$-1\r\n";
-		if (message.length() == 0) return "$-1\r\n";
-		
+
+		if (message == null)
+			return "$-1\r\n";
+		if (message.length() == 0)
+			return "$-1\r\n";
+
 		return "$" + message.length() + "\r\n" + message + "\r\n";
 	}
 
