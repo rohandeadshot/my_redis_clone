@@ -120,32 +120,32 @@ public class RListData {
 		return this.getListData(list).size();
 	}
 
-	public Integer setData(String list, String[] value) {
+	public Integer setData(String list, ArrayList<String> value) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(returnElements(value));
 		return this.mapList.get(list).size();
 	}
 
-	public Integer setData(String[] value, String list) {
+	public Integer setData(ArrayList<String> value, String list) {
 		if (!this.mapList.containsKey(list))
 			this.mapList.put(list, new ArrayList<String>());
 		this.mapList.get(list).addAll(0, returnElementsInversed(value));
 		return this.mapList.get(list).size();
 	}
 
-	private ArrayList<String> returnElements(String[] args) {
+	private ArrayList<String> returnElements(ArrayList<String> args) {
 		ArrayList<String> lst = new ArrayList<>();
-		for (int i = 2; i < args.length; i++) {
-			lst.add(args[i]);
+		for (int i = 1; i < args.size(); i++) {
+			lst.add(args.get(i));
 		}
 		return lst;
 	}
 
-	private ArrayList<String> returnElementsInversed(String[] args) {
+	private ArrayList<String> returnElementsInversed(ArrayList<String> args) {
 		ArrayList<String> lst = new ArrayList<>();
-		for (int i = args.length - 1; i >= 2; i--) {
-			lst.add(args[i]);
+		for (int i = args.size() - 1; i >= 1; i--) {
+			lst.add(args.get(i));
 		}
 		return lst;
 	}

@@ -10,8 +10,7 @@ public class RMapData {
 	private  ConcurrentHashMap<String, String> map = new ConcurrentHashMap<String, String>();
 
 	public String getData(String key) {
-		if(this.map.containsKey(key)) return this.map.get(key);
-		else return null;
+		return (this.map.containsKey(key))? this.map.get(key): null;
 	}
 
 	public void setData(String key,String value) {

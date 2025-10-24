@@ -11,6 +11,7 @@ public class RESPParser {
 
 	private static RMapData rMap = new RMapData();
 	private static RListData rList = new RListData();
+	private static RXMapData rXMap = new RXMapData();
 
 	public static String parseRESP(BufferedReader reader, OutputStream outStream) throws IOException {
 		String line;
@@ -25,29 +26,29 @@ public class RESPParser {
 
 			if (line.startsWith("*")) {
 				int argsCount = Integer.parseInt(line.substring(1));
-				String[] args = new String[argsCount];
+				ArrayList<String> args = new ArrayList<>(argsCount);
 
 				for (int i = 0; i < argsCount; i++) {
 					reader.readLine(); // skip $<length>
-					args[i] = reader.readLine();
+					args.add(reader.readLine().strip());
 				}
 
-				String command = args[0].toUpperCase();
+				String command = args.removeFirst().toUpperCase();
 
 				if (command.equalsIgnoreCase("echo") && argsCount == 2) {
-					parsedRESP = generateMessageResponse(args[1]);
+					parsedRESP = generateMessageResponse(args.get(0));
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
 
 				if (command.equalsIgnoreCase("set")) {
 					if (argsCount == 3) {
-						rMap.setData(args[1], args[2]);
+						rMap.setData(args.get(0), args.get(1));
 						parsedRESP = "+OK\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else if (argsCount > 3) {
-						rMap.setData(args[1], args[2], args[3], args[4]);
+						rMap.setData(args.get(0), args.get(1),args.get(2), args.get(3));
 						parsedRESP = "+OK\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -55,7 +56,12 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("type")) {
 					if (argsCount == 2) {
-						String element = rMap.getData(args[1]);
+						if(rXMap.containsKey(args.get(0))) {
+							parsedRESP = generateMessageResponse("stream");
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						}
+						String element = rMap.getData(args.get(0));
 						if(element == null) {
 							parsedRESP = "+none\r\n";
 							outStream.write(parsedRESP.getBytes());
@@ -66,14 +72,24 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
+				
+				if(command.equalsIgnoreCase("xadd")) {
+					if(argsCount >=5) {
+						String returnedId = rXMap.setData(args.removeFirst(), args);
+						parsedRESP = generateMessageResponse(returnedId);
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+				}
+				
 				if (command.equalsIgnoreCase("lpop")) {
 					if (argsCount == 2) {
-						String element = rList.popElement(args[1]);
+						String element = rList.popElement(args.get(0));
 						parsedRESP = generateMessageResponse(element);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else if (argsCount == 3) {
-						String[] elements = rList.popElements(args[1], args[2]);
+						String[] elements = rList.popElements(args.get(0), args.get(1));
 						parsedRESP = generateMessageResponse(elements);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -85,7 +101,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("blpop")) {
 					if (argsCount == 3) {
-						String[] element = rList.blPopElement(args[1], args[2]);
+						String[] element = rList.blPopElement(args.get(0), args.get(1));
 						if (element[0] == null || element[1] == null) {
 							parsedRESP = "*-1\r\n";
 						} else {
@@ -97,7 +113,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("llen")) {
 					if (argsCount == 2) {
-						Integer size = rList.getListLength(args[1]);
+						Integer size = rList.getListLength(args.get(0));
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -109,7 +125,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("rpush")) {
 					if (argsCount >= 3) {
-						Integer size = rList.setData(args[1], args);
+						Integer size = rList.setData(args.get(0), args);
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -121,7 +137,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("lpush")) {
 					if (argsCount >= 3) {
-						Integer size = rList.setData(args, args[1]);
+						Integer size = rList.setData(args, args.get(0));
 						parsedRESP = ":" + size + "\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -133,7 +149,7 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("lrange")) {
 					if (argsCount == 4) {
-						ArrayList<String> elements = rList.getData(args[1], args[2], args[3]);
+						ArrayList<String> elements = rList.getData(args.get(0), args.get(1), args.get(2));
 						if (elements != null) {
 							parsedRESP = "*" + elements.size() + "\r\n";
 							for (int i = 0; i < elements.size(); i++) {
@@ -154,7 +170,7 @@ public class RESPParser {
 				}
 				switch (command) {
 				case "GET":
-					parsedRESP = generateMessageResponse(rMap.getData(args[1]));
+					parsedRESP = generateMessageResponse(rMap.getData(args.get(0)));
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				case "PING":
@@ -214,9 +230,6 @@ public class RESPParser {
 			return "sha256_hash";
 		}
 
-		if (input.matches("^[A-Za-z0-9+/=]+$") && input.length() % 4 == 0) {
-			return "base64_stream";
-		}
 		return "string";
 	}
 
