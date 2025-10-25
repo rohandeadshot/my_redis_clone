@@ -72,16 +72,19 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
-				
 				if(command.equalsIgnoreCase("xadd")) {
 					if(argsCount >=5) {
 						String returnedId = rXMap.setData(args.removeFirst(), args);
+						if(returnedId == null) {
+							parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						}
 						parsedRESP = generateMessageResponse(returnedId);
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
 				}
-				
 				if (command.equalsIgnoreCase("lpop")) {
 					if (argsCount == 2) {
 						String element = rList.popElement(args.get(0));
