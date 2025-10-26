@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class RXMapData {
 
-	private static final Pattern STREAM_ID_PATTERN = Pattern.compile("^(?:\\d+-\\d+|\\d+-\\*|\\*)$");
+	private final Pattern STREAM_ID_PATTERN = Pattern.compile("^(?:\\d+-\\d+|\\d+-\\*|\\*)$");
+	private final Pattern STREAM_DIGITS_STAR_PATTERN = Pattern.compile("^(\\d+)-\\*$");
 	private ConcurrentHashMap<String, LinkedHashMap<String, LinkedHashMap<String, String>>> map = new ConcurrentHashMap<>();
 
 	public LinkedHashMap<String, LinkedHashMap<String, String>> getData(String key) {
@@ -31,39 +33,73 @@ public class RXMapData {
 			this.map.put(key, new LinkedHashMap<String, LinkedHashMap<String, String>>());
 
 		if (!this.map.get(key).containsKey(id)) {
-			// check the order before adding the id
 			Entry<String, LinkedHashMap<String, String>> lastEntry = this.map.get(key).lastEntry();
 			if(lastEntry != null) {
 				String lastEntryKey = lastEntry.getKey();
-				
 				if(!validateIdKey(id, lastEntryKey)) return null;
+				// TODO: handle the case for id with *
+				if(id.contains("*")) id = generateId(id,lastEntryKey);
 			}
 			this.map.get(key).put(id, new LinkedHashMap<String, String>());
+		} else {
+			return null;
 		}
 		populateValues(key, id, values);
 
 		return id;
 	}
 	
-	private static Boolean validateIdKey(String id,String key) {
+	private Long extractNumberIfDigitsStar(String input) {
+        Matcher matcher = STREAM_DIGITS_STAR_PATTERN.matcher(input);
+        if (matcher.matches()) {
+            return Long.parseLong(matcher.group(1)); 
+           }
+        return null; // return null if not in digits-* format
+    }
+	
+	private String generateId(String id,String key) {
+		
+		String[] splitKey = key.split("-");
+		long KPartOne = Long.parseLong(splitKey[0]);
+		long KPartTwo = Long.parseLong(splitKey[1]);
+		long IPartOne , IPartTwo;
+		
+		String returnValue = "";
+		
+		if(id.equals("*")) {
+			IPartOne = System.currentTimeMillis();
+		} else {
+			IPartOne = extractNumberIfDigitsStar(id);
+		}
+		
+		if(IPartOne == KPartOne) {
+			IPartTwo = KPartTwo +1;
+		} else {
+			IPartTwo = 0;
+		}
+		returnValue = IPartOne + "-" + IPartTwo;
+		
+		return returnValue;
+	}
+	
+	private Boolean validateIdKey(String id,String key) {
 		try {
 			if(id.equals("*"))return true;
 			
 			String[] splitId = id.split("-");
 			String[] splitKey = key.split("-");
 			
-			int KPartOne = Integer.parseInt(splitKey[0]);
-			int IPartOne = Integer.parseInt(splitId[0]);
+			long KPartOne = Long.parseLong(splitKey[0]);
+			long IPartOne = Long.parseLong(splitId[0]);
 			if(IPartOne<KPartOne) return false;
 			
 			if(splitId[1].equals("*")) return true;
 			
-			int KPartTwo = Integer.parseInt(splitKey[1]);
-			int IPartTwo = Integer.parseInt(splitId[1]);
+			long KPartTwo = Long.parseLong(splitKey[1]);
+			long IPartTwo = Long.parseLong(splitId[1]);
 			if((IPartTwo<KPartTwo)) return false;
 			
 		}catch (Exception e) {
-			// TODO: handle exception
 			return false;
 		}
 		return true;
