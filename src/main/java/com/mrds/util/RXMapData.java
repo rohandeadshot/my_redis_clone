@@ -37,7 +37,8 @@ public class RXMapData {
 			if(lastEntry != null) {
 				String lastEntryKey = lastEntry.getKey();
 				if(id.equals(lastEntryKey)) return null;
-				if(!validateIdKey(id, lastEntryKey)) return id + "_IsLess";
+				if(id.equals("0-0"))return id + "_IsLess";
+				if(!validateIdKey(id, lastEntryKey)) return null;
 				if(id.contains("*")) id = generateId(id,lastEntryKey);
 			}
 			this.map.get(key).put(id, new LinkedHashMap<String, String>());
