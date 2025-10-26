@@ -68,12 +68,13 @@ public class RXMapData {
 
 	private String generateId(String id) {
 		String returnValue = "";
-		long IPartOne, IPartTwo =1;
+		long IPartOne, IPartTwo =0;
 		if (id.equals("*")) {
 			IPartOne = System.currentTimeMillis();
 		} else {
 			IPartOne = extractNumberIfDigitsStar(id);
 		}
+		if(IPartOne == 0) IPartTwo =1;
 		returnValue = IPartOne + "-" + IPartTwo;
 		return returnValue;
 	}
@@ -96,7 +97,7 @@ public class RXMapData {
 		if (IPartOne == KPartOne) {
 			IPartTwo = KPartTwo + 1;
 		} else {
-			IPartTwo = 1;
+			IPartTwo = 0;
 		}
 		returnValue = IPartOne + "-" + IPartTwo;
 		return returnValue;
