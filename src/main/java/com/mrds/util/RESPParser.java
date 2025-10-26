@@ -79,6 +79,10 @@ public class RESPParser {
 							parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
+						} else if(returnedId.contains("IsLess")) {
+							parsedRESP ="-ERR The ID specified in XADD must be greater than "+returnedId.substring(0,returnedId.indexOf('_'))+"\r\n";
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
 						}
 						parsedRESP = generateMessageResponse(returnedId);
 						outStream.write(parsedRESP.getBytes());
