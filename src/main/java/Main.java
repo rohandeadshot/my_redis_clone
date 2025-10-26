@@ -5,9 +5,6 @@ import com.mrds.web.WebConnection;
 
 public class Main {
 	public static void main(String[] args) {
-		// You can use print statements as follows for debugging, they'll be visible
-		// when running tests.
-//		System.out.println(Util.parseRESP("*1\r\n$4\r\nPING\r\n"));
 		System.out.println("Logs from your program will appear here!");
 
 		// Uncomment this block to pass the first stage
