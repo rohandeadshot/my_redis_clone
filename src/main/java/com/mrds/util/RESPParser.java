@@ -89,6 +89,18 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
+				if(command.equalsIgnoreCase("xrange")) {
+					
+					ArrayList<ArrayList<String>> returnedData = rXMap.getData(args.get(0), args.get(1), args.get(2));
+					if(returnedData==null) {
+						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+					parsedRESP = generateMessageResponse(returnedData);
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
+				}
 				if (command.equalsIgnoreCase("lpop")) {
 					if (argsCount == 2) {
 						String element = rList.popElement(args.get(0));
@@ -239,7 +251,16 @@ public class RESPParser {
 
 		return "string";
 	}
-
+	
+	private static String generateMessageResponse(ArrayList<ArrayList<String>> elements) {
+		String returnResp = "";
+		
+		for (int i = 0; i < elements.size(); i++) {
+			returnResp += generateMessageResponse(elements.get(i).toArray(new String[0]));
+		}
+		return "*" + elements.size() + "\r\n" + returnResp;
+	}
+	
 	private static String generateMessageResponse(String[] messages) {
 		String returnResp = "";
 		for (int i = 0; i < messages.length; i++) {

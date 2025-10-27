@@ -1,8 +1,12 @@
 package com.mrds.util;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -11,9 +15,9 @@ public class RXMapData {
 
 	private final Pattern STREAM_ID_PATTERN = Pattern.compile("^(?:\\d+-\\d+|\\d+-\\*|\\*)$");
 	private final Pattern STREAM_DIGITS_STAR_PATTERN = Pattern.compile("^(\\d+)-\\*$");
-	private ConcurrentHashMap<String, LinkedHashMap<String, LinkedHashMap<String, String>>> map = new ConcurrentHashMap<>();
+	private ConcurrentHashMap<String, TreeMap<String, LinkedHashMap<String, String>>> map = new ConcurrentHashMap<>();
 
-	public LinkedHashMap<String, LinkedHashMap<String, String>> getData(String key) {
+	private TreeMap<String, LinkedHashMap<String, String>> getData(String key) {
 		return (this.map.containsKey(key)) ? this.map.get(key) : null;
 	}
 
@@ -31,7 +35,7 @@ public class RXMapData {
 		id = values.removeFirst();
 
 		if (!this.map.containsKey(key))
-			this.map.put(key, new LinkedHashMap<String, LinkedHashMap<String, String>>());
+			this.map.put(key, new TreeMap<String, LinkedHashMap<String, String>>());
 
 		if (!this.map.get(key).containsKey(id)) {
 			Entry<String, LinkedHashMap<String, String>> lastEntry = this.map.get(key).lastEntry();
@@ -57,7 +61,54 @@ public class RXMapData {
 
 		return id;
 	}
-
+	
+	public ArrayList<ArrayList<String>> getData(String key, String start,String end){
+		ArrayList<ArrayList<String>> returnValue = new ArrayList<>();
+		TreeMap<String, LinkedHashMap<String, String>> keyData = this.getData(key);
+		
+		if(keyData == null) return null;
+		
+		if (!STREAM_ID_PATTERN.matcher(start).matches()) {
+			if(start.contains("*")) {
+				Long numPart = extractNumberIfDigitsStar(start);
+				start = numPart + "-0";
+			} else {
+				start +="-0";
+			}
+		}
+		if (!STREAM_ID_PATTERN.matcher(end).matches()) {
+			if(end.contains("*")) {
+				Long numPart = extractNumberIfDigitsStar(end);
+				end = numPart + "-0";
+			} else {
+				end +="-0";
+			}
+		}
+		
+		SortedMap<String, LinkedHashMap<String, String>> rangeMap = keyData.subMap(start,true, end,true);
+		
+		Iterator<Map.Entry<String, LinkedHashMap<String, String>>> rangeIterator = rangeMap.entrySet().iterator();
+		Map.Entry<String, LinkedHashMap<String, String>> rangeMapEntry = rangeIterator.next();
+		LinkedHashMap<String, String> tempMap = new LinkedHashMap<String, String>();
+		Iterator<Entry<String, String>> tempMapIterator = tempMap.entrySet().iterator();
+		ArrayList<String> lst = new ArrayList<String>();
+		
+		while(rangeIterator.hasNext()) {
+			lst.add(rangeMapEntry.getKey());
+			tempMap = rangeMapEntry.getValue();
+			
+			while(tempMapIterator.hasNext()) {
+				Entry<String, String> tempMapEntry = tempMapIterator.next();
+				lst.add(tempMapEntry.getKey());
+				lst.add(tempMapEntry.getValue());
+			}
+			returnValue.add(lst);
+			lst.clear();
+			tempMap.clear();
+		}
+		
+		return returnValue;
+	}
 	private Long extractNumberIfDigitsStar(String input) {
 		Matcher matcher = STREAM_DIGITS_STAR_PATTERN.matcher(input);
 		if (matcher.matches()) {
@@ -68,13 +119,13 @@ public class RXMapData {
 
 	private String generateId(String id) {
 		String returnValue = "";
-		long IPartOne, IPartTwo =0;
+		long IPartOne, IPartTwo = 0;
 		if (id.equals("*")) {
 			IPartOne = System.currentTimeMillis();
 		} else {
 			IPartOne = extractNumberIfDigitsStar(id);
 		}
-		if(IPartOne == 0) IPartTwo =1;
+		if(IPartOne == 0) IPartTwo = 1;
 		returnValue = IPartOne + "-" + IPartTwo;
 		return returnValue;
 	}
