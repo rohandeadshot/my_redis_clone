@@ -88,7 +88,6 @@ public class RXMapData {
 		
 		SortedMap<String, LinkedHashMap<String, String>> rangeMap = keyData.subMap(start,true, end,true);
 		
-		System.out.println("range MAp : "+rangeMap);
 		
 		Iterator<Map.Entry<String, LinkedHashMap<String, String>>> rangeIterator = rangeMap.entrySet().iterator();
 		LinkedHashMap<String, String> tempMap = new LinkedHashMap<String, String>();
@@ -96,14 +95,12 @@ public class RXMapData {
 		
 		while(rangeIterator.hasNext()) {
 			Map.Entry<String, LinkedHashMap<String, String>> rangeMapEntry = rangeIterator.next();
-			System.out.println("range Map entry : "+rangeMapEntry);
 			lst.add(rangeMapEntry.getKey());
 			tempMap = rangeMapEntry.getValue();
 			
 			Iterator<Entry<String, String>> tempMapIterator = tempMap.entrySet().iterator();
 			while(tempMapIterator.hasNext()) {
 				Map.Entry<String, String> tempMapEntry = tempMapIterator.next();
-				System.out.println("temp map entry : "+tempMapEntry);
 				lst.add(tempMapEntry.getKey());
 				lst.add(tempMapEntry.getValue());
 			}
