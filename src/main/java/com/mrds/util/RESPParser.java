@@ -90,8 +90,9 @@ public class RESPParser {
 					}
 				}
 				if(command.equalsIgnoreCase("xrange")) {
-					
+					System.out.println("fetching data for"+args.get(0)+" : "+args.get(1)+" : "+args.get(2));
 					ArrayList<ArrayList<String>> returnedData = rXMap.getData(args.get(0), args.get(1), args.get(2));
+					System.out.println("returned data : "+returnedData);
 					if(returnedData==null) {
 						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 						outStream.write(parsedRESP.getBytes());

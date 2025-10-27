@@ -1,5 +1,6 @@
 package com.mrds.util;
 
+import java.awt.image.renderable.RenderableImage;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -87,22 +88,26 @@ public class RXMapData {
 		
 		SortedMap<String, LinkedHashMap<String, String>> rangeMap = keyData.subMap(start,true, end,true);
 		
+		System.out.println("range MAp : "+rangeMap);
+		
 		Iterator<Map.Entry<String, LinkedHashMap<String, String>>> rangeIterator = rangeMap.entrySet().iterator();
-		Map.Entry<String, LinkedHashMap<String, String>> rangeMapEntry = rangeIterator.next();
 		LinkedHashMap<String, String> tempMap = new LinkedHashMap<String, String>();
-		Iterator<Entry<String, String>> tempMapIterator = tempMap.entrySet().iterator();
 		ArrayList<String> lst = new ArrayList<String>();
 		
 		while(rangeIterator.hasNext()) {
+			Map.Entry<String, LinkedHashMap<String, String>> rangeMapEntry = rangeIterator.next();
+			System.out.println("range Map entry : "+rangeMapEntry);
 			lst.add(rangeMapEntry.getKey());
 			tempMap = rangeMapEntry.getValue();
 			
+			Iterator<Entry<String, String>> tempMapIterator = tempMap.entrySet().iterator();
 			while(tempMapIterator.hasNext()) {
-				Entry<String, String> tempMapEntry = tempMapIterator.next();
+				Map.Entry<String, String> tempMapEntry = tempMapIterator.next();
+				System.out.println("temp map entry : "+tempMapEntry);
 				lst.add(tempMapEntry.getKey());
 				lst.add(tempMapEntry.getValue());
 			}
-			returnValue.add(lst);
+			returnValue.add(new ArrayList<>(lst));
 			lst.clear();
 			tempMap.clear();
 		}
