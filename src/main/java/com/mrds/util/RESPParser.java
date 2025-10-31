@@ -6,6 +6,9 @@ import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map.Entry;
 
 public class RESPParser {
 
@@ -101,7 +104,7 @@ public class RESPParser {
 					return parsedRESP;
 				}
 				if(command.equalsIgnoreCase("xread")) {
-					ArrayList<ArrayList<String>> returnedData = rXMap.getData(args.get(1), args.get(2));
+					LinkedHashMap<String,ArrayList<ArrayList<String>>> returnedData = rXMap.getData(args.get(1), args.get(2));
 					if(returnedData==null) {
 						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 						outStream.write(parsedRESP.getBytes());
@@ -260,6 +263,19 @@ public class RESPParser {
 		}
 
 		return "string";
+	}
+	
+	private static String generateMessageResponse(LinkedHashMap<String, ArrayList<ArrayList<String>>> elements) {
+		String returnResp = "";
+		Iterator<Entry<String, ArrayList<ArrayList<String>>>> iterator = elements.entrySet().iterator();
+		while(iterator.hasNext()) {
+			Entry<String, ArrayList<ArrayList<String>>> entry = iterator.next();
+			returnResp += "*2\r\n";
+			returnResp += generateMessageResponse(entry.getKey());
+			returnResp += generateMessageResponse(entry.getValue());
+		}
+		
+		return "*" + elements.size() + "\r\n" + returnResp;
 	}
 	
 	private static String generateMessageResponse(ArrayList<ArrayList<String>> elements) {

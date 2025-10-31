@@ -62,8 +62,10 @@ public class RXMapData {
 		return id;
 	}
 	
-	public ArrayList<ArrayList<String>> getData(String key, String start){
-		return getData(key, start,"+");
+	public LinkedHashMap<String,ArrayList<ArrayList<String>>> getData(String key, String start){
+		LinkedHashMap<String,ArrayList<ArrayList<String>>> returnValues = new LinkedHashMap<String, ArrayList<ArrayList<String>>>();
+		returnValues.put(key, getData(key, start,"+"));
+		return returnValues;
 	}
 	
 	public ArrayList<ArrayList<String>> getData(String key, String start,String end){
