@@ -100,6 +100,17 @@ public class RESPParser {
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
+				if(command.equalsIgnoreCase("xread")) {
+					ArrayList<ArrayList<String>> returnedData = rXMap.getData(args.get(1), args.get(2));
+					if(returnedData==null) {
+						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+						outStream.write(parsedRESP.getBytes());
+						return parsedRESP;
+					}
+					parsedRESP = generateMessageResponse(returnedData);
+					outStream.write(parsedRESP.getBytes());
+					return parsedRESP;
+				}
 				if (command.equalsIgnoreCase("lpop")) {
 					if (argsCount == 2) {
 						String element = rList.popElement(args.get(0));
