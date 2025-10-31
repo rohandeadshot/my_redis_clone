@@ -104,7 +104,8 @@ public class RESPParser {
 					return parsedRESP;
 				}
 				if(command.equalsIgnoreCase("xread")) {
-					LinkedHashMap<String,ArrayList<ArrayList<String>>> returnedData = rXMap.getData(args.get(1), args.get(2));
+					args.removeFirst();
+					LinkedHashMap<String,ArrayList<ArrayList<String>>> returnedData = rXMap.getData(args);
 					if(returnedData==null) {
 						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 						outStream.write(parsedRESP.getBytes());

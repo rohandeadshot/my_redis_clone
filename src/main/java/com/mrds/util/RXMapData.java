@@ -62,9 +62,12 @@ public class RXMapData {
 		return id;
 	}
 	
-	public LinkedHashMap<String,ArrayList<ArrayList<String>>> getData(String key, String start){
+	public LinkedHashMap<String,ArrayList<ArrayList<String>>> getData(ArrayList<String> args){
 		LinkedHashMap<String,ArrayList<ArrayList<String>>> returnValues = new LinkedHashMap<String, ArrayList<ArrayList<String>>>();
-		returnValues.put(key, getData(key, start,"+"));
+		int count =args.size()/2;
+		for(int i=0;i<count;i++) {
+		returnValues.put(args.get(i), getData(args.get(i), args.get(count+i),"+"));
+		}
 		return returnValues;
 	}
 	
