@@ -253,8 +253,9 @@ public class RESPParser {
 	
 	private static String generateMessageResponse(ArrayList<ArrayList<String>> elements) {
 		String returnResp = "";
-		
 		for (int i = 0; i < elements.size(); i++) {
+			returnResp += "*2\r\n";
+			returnResp += generateMessageResponse(elements.get(i).removeFirst());
 			returnResp += generateMessageResponse(elements.get(i).toArray(new String[0]));
 		}
 		return "*" + elements.size() + "\r\n" + returnResp;
