@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,7 +52,7 @@ public class RXMapData {
 				if (!validateIdKey(id, lastEntryKey))
 					return null;
 				if (id.contains("*"))
-					id = generateId(id,lastEntryKey);
+					id = generateId(id, lastEntryKey);
 			} else {
 				if (id.contains("*"))
 					id = generateId(id);
@@ -61,55 +65,89 @@ public class RXMapData {
 
 		return id;
 	}
-	
-	public LinkedHashMap<String,ArrayList<ArrayList<String>>> getData(ArrayList<String> args){
-		LinkedHashMap<String,ArrayList<ArrayList<String>>> returnValues = new LinkedHashMap<String, ArrayList<ArrayList<String>>>();
-		int count =args.size()/2;
-		for(int i=0;i<count;i++) {
-		returnValues.put(args.get(i), getData(args.get(i), args.get(count+i),"+"));
+
+	public LinkedHashMap<String, ArrayList<ArrayList<String>>> getData(ArrayList<String> args, String time) {
+		LinkedHashMap<String, ArrayList<ArrayList<String>>> returnValue = new LinkedHashMap<String, ArrayList<ArrayList<String>>>();
+		Long parsedTime = Long.parseLong(time);
+		ExecutorService executor = Executors.newSingleThreadExecutor();
+
+		Callable<LinkedHashMap<String, ArrayList<ArrayList<String>>>> task = () -> {
+			LinkedHashMap<String, ArrayList<ArrayList<String>>> tempValues;
+			Long delay = System.currentTimeMillis() + parsedTime;
+			while (true) {
+				tempValues = this.getData(args);
+				if (System.currentTimeMillis() >= delay)
+					return null;
+				if (tempValues == null) {
+					Thread.sleep(10);
+					continue;
+				}
+				if (tempValues.size() >= 1) {
+					return tempValues;
+				}
+			}
+		};
+
+		Future<LinkedHashMap<String, ArrayList<ArrayList<String>>>> future = executor.submit(task);
+		try {
+			returnValue = future.get();
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			executor.shutdown();
+		}
+
+		return returnValue;
+	}
+
+	public LinkedHashMap<String, ArrayList<ArrayList<String>>> getData(ArrayList<String> args) {
+		LinkedHashMap<String, ArrayList<ArrayList<String>>> returnValues = new LinkedHashMap<String, ArrayList<ArrayList<String>>>();
+		int count = args.size() / 2;
+		for (int i = 0; i < count; i++) {
+			returnValues.put(args.get(i), getData(args.get(i), args.get(count + i), "+"));
 		}
 		return returnValues;
 	}
-	
-	public ArrayList<ArrayList<String>> getData(String key, String start,String end){
+
+	public ArrayList<ArrayList<String>> getData(String key, String start, String end) {
 		ArrayList<ArrayList<String>> returnValue = new ArrayList<>();
 		TreeMap<String, LinkedHashMap<String, String>> keyData = this.getData(key);
-		
-		if(keyData == null) return null;
-		
+
+		if (keyData == null)
+			return null;
+
 		if (!STREAM_ID_PATTERN.matcher(start).matches()) {
-			if(start.contains("*")) {
+			if (start.contains("*")) {
 				Long numPart = extractNumberIfDigitsStar(start);
 				start = numPart + "-0";
 			} else {
-				start +="-0";
+				start += "-0";
 			}
 		}
 		if (!STREAM_ID_PATTERN.matcher(end).matches()) {
-			if(end.contains("+")) {
+			if (end.contains("+")) {
 				end = keyData.lastKey();
-			} else if(end.contains("*")) {
+			} else if (end.contains("*")) {
 				Long numPart = extractNumberIfDigitsStar(end);
 				end = numPart + "-0";
 			} else {
-				end +="-0";
+				end += "-0";
 			}
 		}
-		
-		SortedMap<String, LinkedHashMap<String, String>> rangeMap = keyData.subMap(start,true, end,true);
-		
-		
+
+		SortedMap<String, LinkedHashMap<String, String>> rangeMap = keyData.subMap(start, true, end, true);
+
 		Iterator<Map.Entry<String, LinkedHashMap<String, String>>> rangeIterator = rangeMap.entrySet().iterator();
 		LinkedHashMap<String, String> tempMap = new LinkedHashMap<String, String>();
 		ArrayList<String> lst = new ArrayList<String>();
-		
-		while(rangeIterator.hasNext()) {
+
+		while (rangeIterator.hasNext()) {
 			Map.Entry<String, LinkedHashMap<String, String>> rangeMapEntry = rangeIterator.next();
 			lst.add(rangeMapEntry.getKey());
 			tempMap = rangeMapEntry.getValue();
-			
+
 			Iterator<Entry<String, String>> tempMapIterator = tempMap.entrySet().iterator();
-			while(tempMapIterator.hasNext()) {
+			while (tempMapIterator.hasNext()) {
 				Map.Entry<String, String> tempMapEntry = tempMapIterator.next();
 				lst.add(tempMapEntry.getKey());
 				lst.add(tempMapEntry.getValue());
@@ -118,9 +156,10 @@ public class RXMapData {
 			lst.clear();
 			tempMap.clear();
 		}
-		
+
 		return returnValue;
 	}
+
 	private Long extractNumberIfDigitsStar(String input) {
 		Matcher matcher = STREAM_DIGITS_STAR_PATTERN.matcher(input);
 		if (matcher.matches()) {
@@ -137,7 +176,8 @@ public class RXMapData {
 		} else {
 			IPartOne = extractNumberIfDigitsStar(id);
 		}
-		if(IPartOne == 0) IPartTwo = 1;
+		if (IPartOne == 0)
+			IPartTwo = 1;
 		returnValue = IPartOne + "-" + IPartTwo;
 		return returnValue;
 	}

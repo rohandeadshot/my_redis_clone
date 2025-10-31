@@ -51,7 +51,7 @@ public class RESPParser {
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					} else if (argsCount > 3) {
-						rMap.setData(args.get(0), args.get(1),args.get(2), args.get(3));
+						rMap.setData(args.get(0), args.get(1), args.get(2), args.get(3));
 						parsedRESP = "+OK\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
@@ -59,13 +59,13 @@ public class RESPParser {
 				}
 				if (command.equalsIgnoreCase("type")) {
 					if (argsCount == 2) {
-						if(rXMap.containsKey(args.get(0))) {
+						if (rXMap.containsKey(args.get(0))) {
 							parsedRESP = generateMessageResponse("stream");
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
 						}
 						String element = rMap.getData(args.get(0));
-						if(element == null) {
+						if (element == null) {
 							parsedRESP = "+none\r\n";
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
@@ -75,15 +75,16 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
-				if(command.equalsIgnoreCase("xadd")) {
-					if(argsCount >=5) {
+				if (command.equalsIgnoreCase("xadd")) {
+					if (argsCount >= 5) {
 						String returnedId = rXMap.setData(args.removeFirst(), args);
-						if(returnedId == null) {
-							parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+						if (returnedId == null) {
+							parsedRESP = "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
-						} else if(returnedId.contains("IsLess")) {
-							parsedRESP ="-ERR The ID specified in XADD must be greater than "+returnedId.substring(0,returnedId.indexOf('_'))+"\r\n";
+						} else if (returnedId.contains("IsLess")) {
+							parsedRESP = "-ERR The ID specified in XADD must be greater than "
+									+ returnedId.substring(0, returnedId.indexOf('_')) + "\r\n";
 							outStream.write(parsedRESP.getBytes());
 							return parsedRESP;
 						}
@@ -92,10 +93,10 @@ public class RESPParser {
 						return parsedRESP;
 					}
 				}
-				if(command.equalsIgnoreCase("xrange")) {
+				if (command.equalsIgnoreCase("xrange")) {
 					ArrayList<ArrayList<String>> returnedData = rXMap.getData(args.get(0), args.get(1), args.get(2));
-					if(returnedData==null) {
-						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+					if (returnedData == null) {
+						parsedRESP = "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
@@ -103,11 +104,26 @@ public class RESPParser {
 					outStream.write(parsedRESP.getBytes());
 					return parsedRESP;
 				}
-				if(command.equalsIgnoreCase("xread")) {
-					args.removeFirst();
-					LinkedHashMap<String,ArrayList<ArrayList<String>>> returnedData = rXMap.getData(args);
-					if(returnedData==null) {
-						parsedRESP ="-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
+				if (command.equalsIgnoreCase("xread")) {
+					LinkedHashMap<String, ArrayList<ArrayList<String>>> returnedData;
+					String option = args.removeFirst();
+					
+					if (option.equalsIgnoreCase("block")) {
+						String time =args.removeFirst();
+						args.removeFirst();
+						returnedData = rXMap.getData(args,time);
+						if(returnedData==null) {
+							parsedRESP = "*-1\r\n";
+							outStream.write(parsedRESP.getBytes());
+							return parsedRESP;
+						}
+					} else if (option.equalsIgnoreCase("streams")) {
+						returnedData = rXMap.getData(args);
+					} else {
+						returnedData = null;
+					}
+					if (returnedData == null) {
+						parsedRESP = "-ERR The ID specified in XADD is equal or smaller than the target stream top item\r\n";
 						outStream.write(parsedRESP.getBytes());
 						return parsedRESP;
 					}
@@ -234,7 +250,7 @@ public class RESPParser {
 	}
 
 	private static String getType(String input) {
-		
+
 		if (input == null || input.isEmpty()) {
 			return "empty";
 		}
@@ -265,20 +281,20 @@ public class RESPParser {
 
 		return "string";
 	}
-	
+
 	private static String generateMessageResponse(LinkedHashMap<String, ArrayList<ArrayList<String>>> elements) {
 		String returnResp = "";
 		Iterator<Entry<String, ArrayList<ArrayList<String>>>> iterator = elements.entrySet().iterator();
-		while(iterator.hasNext()) {
+		while (iterator.hasNext()) {
 			Entry<String, ArrayList<ArrayList<String>>> entry = iterator.next();
 			returnResp += "*2\r\n";
 			returnResp += generateMessageResponse(entry.getKey());
 			returnResp += generateMessageResponse(entry.getValue());
 		}
-		
+
 		return "*" + elements.size() + "\r\n" + returnResp;
 	}
-	
+
 	private static String generateMessageResponse(ArrayList<ArrayList<String>> elements) {
 		String returnResp = "";
 		for (int i = 0; i < elements.size(); i++) {
@@ -288,7 +304,7 @@ public class RESPParser {
 		}
 		return "*" + elements.size() + "\r\n" + returnResp;
 	}
-	
+
 	private static String generateMessageResponse(String[] messages) {
 		String returnResp = "";
 		for (int i = 0; i < messages.length; i++) {
