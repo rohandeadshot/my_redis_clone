@@ -77,7 +77,9 @@ public class RXMapData {
 			}
 		}
 		if (!STREAM_ID_PATTERN.matcher(end).matches()) {
-			if(end.contains("*")) {
+			if(end.contains("+")) {
+				end = keyData.lastKey();
+			} else if(end.contains("*")) {
 				Long numPart = extractNumberIfDigitsStar(end);
 				end = numPart + "-0";
 			} else {
