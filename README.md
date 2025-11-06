@@ -32,4 +32,22 @@ Note: This section is for stages 2 and beyond.
    `src/main/java/Main.java`.
 1. Commit your changes and run `git push origin master` to submit your solution
    to CodeCrafters. Test output will be streamed to your terminal.
-# my redis clone 
+   
+# redis clone commands implemented in this repo :
+
+1. ECHO
+2. PING
+3. QUIT
+4. SET
+5. GET
+6. TYPE
+7. XADD
+8. XRANGE
+9. XREAD
+10. LPOP
+11. BLPOP
+12. LLEN
+13. RPUSH
+14. LPUSH
+15. LRANGE
+
